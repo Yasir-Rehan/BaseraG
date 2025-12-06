@@ -8,6 +8,7 @@ import { RootStackParamList } from '../navigation/AppNavigator';
 import { FARMHOUSES, Farmhouse } from '../types/farmhouse';
 import { PropertyCard } from '../components/PropertyCard';
 import { CategoryPill } from '../components/CategoryPill';
+import { FilterModal } from '../components/FilterModal';
 import { Typography } from '../constants/typography';
 
 type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Main'>;
@@ -24,11 +25,50 @@ export const HomeScreen = () => {
     const navigation = useNavigation<HomeScreenNavigationProp>();
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
+    const [isFilterVisible, setIsFilterVisible] = useState(false);
+    const [activeFilters, setActiveFilters] = useState<any>(null);
 
     const filteredProperties = FARMHOUSES.filter(item => {
+        // Category Filter
         const matchesCategory = selectedCategory === 'all' || item.type?.toLowerCase() === selectedCategory;
-        const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || item.location.toLowerCase().includes(searchQuery.toLowerCase());
-        return matchesSearch;
+
+        // Search Filter
+        const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            item.location.toLowerCase().includes(searchQuery.toLowerCase());
+
+        // Advanced Filters
+        let matchesFilters = true;
+        if (activeFilters) {
+            // Location
+            if (activeFilters.location && !item.location.toLowerCase().includes(activeFilters.location.toLowerCase())) {
+                matchesFilters = false;
+            }
+            // BHK (Assuming type maps to BHK for now or we need to add BHK to Farmhouse type properly if strictly needed, 
+            // but for now let's map 'house' -> '2 BHK' etc or just skip if data doesn't have it. 
+            // Wait, I didn't add 'bhk' field to Farmhouse, I added 'bedrooms'. 
+            // So I should filter by bedrooms. '1 BHK' -> 1 bedroom, etc.)
+            if (activeFilters.bhk && activeFilters.bhk.length > 0) {
+                const bhkMatch = activeFilters.bhk.some((bhk: string) => {
+                    if (bhk === 'Villa') return item.type === 'villa';
+                    if (bhk === 'Cottage') return item.type === 'cottage';
+                    const bedrooms = parseInt(bhk.split(' ')[0]);
+                    return item.bedrooms === bedrooms;
+                });
+                if (!bhkMatch) matchesFilters = false;
+            }
+            // Budget
+            if (activeFilters.budget) {
+                if (activeFilters.budget.min && item.basePrice < parseInt(activeFilters.budget.min)) matchesFilters = false;
+                if (activeFilters.budget.max && item.basePrice > parseInt(activeFilters.budget.max)) matchesFilters = false;
+            }
+            // Amenities
+            if (activeFilters.amenities && activeFilters.amenities.length > 0) {
+                const hasAllAmenities = activeFilters.amenities.every((amenity: string) => item.amenities.includes(amenity));
+                if (!hasAllAmenities) matchesFilters = false;
+            }
+        }
+
+        return matchesCategory && matchesSearch && matchesFilters;
     });
 
     const renderItem = ({ item }: { item: Farmhouse }) => (
@@ -70,7 +110,7 @@ export const HomeScreen = () => {
                         placeholderTextColor="#999"
                     />
                 </View>
-                <TouchableOpacity style={styles.filterButton}>
+                <TouchableOpacity style={styles.filterButton} onPress={() => setIsFilterVisible(true)}>
                     <Ionicons name="options-outline" size={24} color="#333" />
                 </TouchableOpacity>
             </View>
@@ -95,6 +135,12 @@ export const HomeScreen = () => {
                 keyExtractor={(item) => item.id}
                 contentContainerStyle={styles.listContent}
                 showsVerticalScrollIndicator={false}
+            />
+
+            <FilterModal
+                visible={isFilterVisible}
+                onClose={() => setIsFilterVisible(false)}
+                onApply={setActiveFilters}
             />
         </SafeAreaView>
     );

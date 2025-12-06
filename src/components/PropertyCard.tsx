@@ -9,12 +9,25 @@ interface PropertyCardProps {
     onPress: () => void;
 }
 
+import { useFavorites } from '../context/FavoritesContext';
+
 export const PropertyCard: React.FC<PropertyCardProps> = ({ property, onPress }) => {
+    const { isFavorite, addFavorite, removeFavorite } = useFavorites();
+    const favorite = isFavorite(property.id);
+
+    const toggleFavorite = () => {
+        if (favorite) {
+            removeFavorite(property.id);
+        } else {
+            addFavorite(property.id);
+        }
+    };
+
     return (
         <TouchableOpacity style={styles.card} onPress={onPress}>
-            <Image source={{ uri: property.image }} style={styles.image} />
-            <TouchableOpacity style={styles.favoriteButton}>
-                <Ionicons name="heart-outline" size={24} color="#fff" />
+            <Image source={{ uri: property.images[0] }} style={styles.image} />
+            <TouchableOpacity style={styles.favoriteButton} onPress={toggleFavorite}>
+                <Ionicons name={favorite ? "heart" : "heart-outline"} size={24} color={favorite ? "#FF385C" : "#fff"} />
             </TouchableOpacity>
             <View style={styles.content}>
                 <View style={styles.header}>
