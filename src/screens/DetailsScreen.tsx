@@ -1,49 +1,75 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, Image, ScrollView, TouchableOpacity, Dimensions, StatusBar, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useState, useCallback, useMemo } from 'react';
+import { View, Text, StyleSheet, Image, ScrollView, TouchableOpacity, Dimensions, StatusBar } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RouteProp, useRoute, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { Typography } from '../constants/typography';
 import { useFavorites } from '../context/FavoritesContext';
+import { BookingModal } from '../components/BookingModal';
+import { CustomDropdown } from '../components/CustomDropdown';
 
 type DetailsScreenRouteProp = RouteProp<RootStackParamList, 'Details'>;
 type DetailsScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const { width } = Dimensions.get('window');
 
+const DURATION_OPTIONS = ["12 Hours", "24 Hours", "36 Hours", "48 Hours"];
+
 export const DetailsScreen = () => {
     const route = useRoute<DetailsScreenRouteProp>();
     const navigation = useNavigation<DetailsScreenNavigationProp>();
     const { farmhouse } = route.params;
+    const insets = useSafeAreaInsets();
+
     const [activeSlide, setActiveSlide] = useState(0);
+    const [durationString, setDurationString] = useState("12 Hours");
+    const [isBookingModalVisible, setIsBookingModalVisible] = useState(false);
+
     const { isFavorite, addFavorite, removeFavorite } = useFavorites();
     const favorite = isFavorite(farmhouse.id);
-    const [duration, setDuration] = useState<12 | 24 | 36 | 48>(12);
 
-    // Calculate total price based on duration (basePrice is for 12h)
-    const totalPrice = (farmhouse.basePrice / 12) * duration;
+    // Memoize calculated values
+    const duration = useMemo(() => parseInt(durationString.split(' ')[0]), [durationString]);
+    const totalPrice = useMemo(() => (farmhouse.basePrice / 12) * duration, [farmhouse.basePrice, duration]);
 
-    const toggleFavorite = () => {
+    // Memoize callbacks
+    const toggleFavorite = useCallback(() => {
         if (favorite) {
             removeFavorite(farmhouse.id);
         } else {
             addFavorite(farmhouse.id);
         }
-    };
+    }, [favorite, farmhouse.id, addFavorite, removeFavorite]);
 
-    const onScroll = (event: any) => {
-        const slide = Math.ceil(event.nativeEvent.contentOffset.x / event.nativeEvent.layoutMeasurement.width);
-        if (slide !== activeSlide) {
-            setActiveSlide(slide);
+    const onScroll = useCallback((event: any) => {
+        const slideIndex = Math.round(event.nativeEvent.contentOffset.x / width);
+        if (slideIndex !== activeSlide && slideIndex >= 0 && slideIndex < farmhouse.images.length) {
+            setActiveSlide(slideIndex);
         }
-    };
+    }, [activeSlide, farmhouse.images.length]);
+
+    const handleBookNow = useCallback(() => {
+        setIsBookingModalVisible(true);
+    }, []);
+
+    const handleModalClose = useCallback(() => {
+        setIsBookingModalVisible(false);
+    }, []);
+
+    const handleGoBack = useCallback(() => {
+        navigation.goBack();
+    }, [navigation]);
 
     return (
         <View style={styles.container}>
             <StatusBar barStyle="light-content" />
-            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+            <ScrollView
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+                removeClippedSubviews={true}
+            >
                 {/* Image Carousel */}
                 <View style={styles.carouselContainer}>
                     <ScrollView
@@ -52,19 +78,38 @@ export const DetailsScreen = () => {
                         showsHorizontalScrollIndicator={false}
                         onScroll={onScroll}
                         scrollEventThrottle={16}
+                        decelerationRate="fast"
+                        removeClippedSubviews={true}
                     >
                         {farmhouse.images.map((image, index) => (
-                            <Image key={index} source={{ uri: image }} style={styles.carouselImage} />
+                            <Image
+                                key={index}
+                                source={{ uri: image }}
+                                style={styles.carouselImage}
+                                resizeMode="cover"
+                            />
                         ))}
                     </ScrollView>
 
                     {/* Header Buttons Overlay */}
-                    <View style={styles.headerOverlay}>
-                        <TouchableOpacity style={styles.iconButton} onPress={() => navigation.goBack()}>
+                    <View style={[styles.headerOverlay, { top: insets.top + 10 }]}>
+                        <TouchableOpacity
+                            style={styles.iconButton}
+                            onPress={handleGoBack}
+                            activeOpacity={0.7}
+                        >
                             <Ionicons name="arrow-back" size={24} color="#fff" />
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.iconButton} onPress={toggleFavorite}>
-                            <Ionicons name={favorite ? "heart" : "heart-outline"} size={24} color={favorite ? "#FF385C" : "#fff"} />
+                        <TouchableOpacity
+                            style={styles.iconButton}
+                            onPress={toggleFavorite}
+                            activeOpacity={0.7}
+                        >
+                            <Ionicons
+                                name={favorite ? "heart" : "heart-outline"}
+                                size={24}
+                                color={favorite ? "#FF385C" : "#fff"}
+                            />
                         </TouchableOpacity>
                     </View>
 
@@ -75,7 +120,7 @@ export const DetailsScreen = () => {
                                 key={index}
                                 style={[
                                     styles.paginationDot,
-                                    index === activeSlide ? styles.paginationDotActive : null
+                                    index === activeSlide && styles.paginationDotActive
                                 ]}
                             />
                         ))}
@@ -92,27 +137,21 @@ export const DetailsScreen = () => {
 
                     {/* Stats Row */}
                     <View style={styles.statsContainer}>
-                        <View style={styles.statItem}>
-                            <View style={styles.statIconContainer}>
-                                <Ionicons name="bed-outline" size={24} color="#FF385C" />
-                            </View>
-                            <Text style={styles.statLabel}>Bedrooms</Text>
-                            <Text style={styles.statValue}>{farmhouse.bedrooms} Bed</Text>
-                        </View>
-                        <View style={styles.statItem}>
-                            <View style={styles.statIconContainer}>
-                                <Ionicons name="water-outline" size={24} color="#FF385C" />
-                            </View>
-                            <Text style={styles.statLabel}>Bathroom</Text>
-                            <Text style={styles.statValue}>{farmhouse.bathrooms} Bath</Text>
-                        </View>
-                        <View style={styles.statItem}>
-                            <View style={styles.statIconContainer}>
-                                <Ionicons name="scan-outline" size={24} color="#FF385C" />
-                            </View>
-                            <Text style={styles.statLabel}>Area</Text>
-                            <Text style={styles.statValue}>{farmhouse.area} ft²</Text>
-                        </View>
+                        <StatItem
+                            icon="bed-outline"
+                            label="Bedrooms"
+                            value={`${farmhouse.bedrooms} Bed`}
+                        />
+                        <StatItem
+                            icon="water-outline"
+                            label="Bathroom"
+                            value={`${farmhouse.bathrooms} Bath`}
+                        />
+                        <StatItem
+                            icon="scan-outline"
+                            label="Area"
+                            value={`${farmhouse.area} ft²`}
+                        />
                     </View>
 
                     {/* Owner Info */}
@@ -123,78 +162,99 @@ export const DetailsScreen = () => {
                             <Text style={styles.ownerRole}>{farmhouse.owner.role}</Text>
                         </View>
                         <View style={styles.ownerActions}>
-                            <TouchableOpacity style={styles.ownerActionButton}>
+                            <TouchableOpacity style={styles.ownerActionButton} activeOpacity={0.7}>
                                 <Ionicons name="chatbubble-ellipses-outline" size={20} color="#FF385C" />
                             </TouchableOpacity>
-                            <TouchableOpacity style={styles.ownerActionButton}>
+                            <TouchableOpacity style={styles.ownerActionButton} activeOpacity={0.7}>
                                 <Ionicons name="call-outline" size={20} color="#FF385C" />
                             </TouchableOpacity>
                         </View>
                     </View>
 
-                    {/* Duration Selector */}
-                    <Text style={styles.sectionTitle}>Select Duration</Text>
-                    <View style={styles.durationContainer}>
-                        {[12, 24, 36, 48].map((hours) => (
-                            <TouchableOpacity
-                                key={hours}
-                                style={[
-                                    styles.durationOption,
-                                    duration === hours && styles.durationOptionSelected
-                                ]}
-                                onPress={() => setDuration(hours as any)}
-                            >
-                                <Text style={[
-                                    styles.durationText,
-                                    duration === hours && styles.durationTextSelected
-                                ]}>{hours}h</Text>
-                            </TouchableOpacity>
+                    {/* Amenities */}
+                    <Text style={styles.sectionTitle}>Home Facilities</Text>
+                    <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        style={styles.amenitiesScroll}
+                        removeClippedSubviews={true}
+                    >
+                        {farmhouse.amenities.map((amenity, index) => (
+                            <AmenityChip key={index} amenity={amenity} />
                         ))}
-                    </View>
+                    </ScrollView>
 
                     {/* Description */}
                     <Text style={styles.sectionTitle}>Description</Text>
                     <Text style={styles.description}>{farmhouse.description}</Text>
 
-                    {/* Home Facilities */}
-                    <Text style={styles.sectionTitle}>Home Facilities</Text>
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.amenitiesScroll}>
-                        {farmhouse.amenities.map((amenity, index) => (
-                            <View key={index} style={styles.amenityChip}>
-                                <Ionicons name="checkmark-circle-outline" size={20} color="#FF385C" style={styles.amenityIcon} />
-                                <Text style={styles.amenityText}>{amenity}</Text>
-                            </View>
+                    {/* Duration Selection - Modern Pill Style */}
+                    <Text style={styles.sectionTitle}>Select Duration</Text>
+                    <View style={styles.durationContainer}>
+                        {DURATION_OPTIONS.map((option) => (
+                            <TouchableOpacity
+                                key={option}
+                                style={[
+                                    styles.durationPill,
+                                    durationString === option && styles.durationPillActive
+                                ]}
+                                onPress={() => setDurationString(option)}
+                                activeOpacity={0.7}
+                            >
+                                <Text style={[
+                                    styles.durationPillText,
+                                    durationString === option && styles.durationPillTextActive
+                                ]}>
+                                    {option}
+                                </Text>
+                            </TouchableOpacity>
                         ))}
-                    </ScrollView>
+                    </View>
                 </View>
             </ScrollView>
 
             {/* Footer */}
-            <View style={styles.footer}>
+            <View style={[styles.footer, { paddingBottom: Math.max(20, insets.bottom) }]}>
                 <View>
                     <Text style={styles.price}>₹{totalPrice.toLocaleString()}</Text>
                     <Text style={styles.priceUnit}>for {duration} hours</Text>
                 </View>
                 <TouchableOpacity
                     style={styles.bookButton}
-                    onPress={() => {
-                        Alert.alert(
-                            'Booking Options',
-                            'Would you like to schedule a visit or rent this property?',
-                            [
-                                { text: 'Cancel', style: 'cancel' },
-                                { text: 'Schedule Visit', onPress: () => navigation.navigate('BookVisit', { farmhouse }) },
-                                { text: 'Rent Now', onPress: () => navigation.navigate('PaymentBreakdown', { farmhouse: { ...farmhouse, basePrice: totalPrice } }) },
-                            ]
-                        );
-                    }}
+                    onPress={handleBookNow}
+                    activeOpacity={0.8}
                 >
                     <Text style={styles.bookButtonText}>Book Now</Text>
                 </TouchableOpacity>
             </View>
+
+            <BookingModal
+                visible={isBookingModalVisible}
+                onClose={handleModalClose}
+                farmhouse={farmhouse}
+                initialDuration={duration}
+            />
         </View>
     );
 };
+
+// Extracted memoized components
+const StatItem = React.memo(({ icon, label, value }: { icon: any; label: string; value: string }) => (
+    <View style={styles.statItem}>
+        <View style={styles.statIconContainer}>
+            <Ionicons name={icon} size={24} color="#FF385C" />
+        </View>
+        <Text style={styles.statLabel}>{label}</Text>
+        <Text style={styles.statValue}>{value}</Text>
+    </View>
+));
+
+const AmenityChip = React.memo(({ amenity }: { amenity: string }) => (
+    <View style={styles.amenityChip}>
+        <Ionicons name="checkmark-circle-outline" size={20} color="#FF385C" style={styles.amenityIcon} />
+        <Text style={styles.amenityText}>{amenity}</Text>
+    </View>
+));
 
 const styles = StyleSheet.create({
     container: {
@@ -202,7 +262,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
     },
     scrollContent: {
-        paddingBottom: 100,
+        paddingBottom: 120,
     },
     carouselContainer: {
         height: 300,
@@ -212,7 +272,6 @@ const styles = StyleSheet.create({
     carouselImage: {
         width: width,
         height: 300,
-        resizeMode: 'cover',
     },
     headerOverlay: {
         position: 'absolute',
@@ -348,7 +407,7 @@ const styles = StyleSheet.create({
         marginBottom: 24,
     },
     amenitiesScroll: {
-        marginBottom: 20,
+        marginBottom: 24,
     },
     amenityChip: {
         flexDirection: 'row',
@@ -365,6 +424,33 @@ const styles = StyleSheet.create({
     amenityText: {
         ...Typography.get(14, '600'),
         color: '#333',
+    },
+    durationContainer: {
+        flexDirection: 'row',
+        gap: 12,
+        marginBottom: 20,
+    },
+    durationPill: {
+        flex: 1,
+        paddingVertical: 14,
+        paddingHorizontal: 16,
+        borderRadius: 12,
+        backgroundColor: '#F8F9FA',
+        borderWidth: 1,
+        borderColor: '#eee',
+        alignItems: 'center',
+    },
+    durationPillActive: {
+        backgroundColor: '#FFF0F3',
+        borderColor: '#FF385C',
+    },
+    durationPillText: {
+        ...Typography.get(14, '500'),
+        color: '#666',
+    },
+    durationPillTextActive: {
+        color: '#FF385C',
+        // fontWeight: 'bold' // Removed to match BookingModal
     },
     footer: {
         position: 'absolute',
@@ -394,32 +480,7 @@ const styles = StyleSheet.create({
         borderRadius: 16,
     },
     bookButtonText: {
-        color: '#fff',
         ...Typography.get(16, 'bold'),
-    },
-    durationContainer: {
-        flexDirection: 'row',
-        marginBottom: 24,
-    },
-    durationOption: {
-        paddingVertical: 8,
-        paddingHorizontal: 16,
-        borderRadius: 20,
-        borderWidth: 1,
-        borderColor: '#eee',
-        marginRight: 12,
-        backgroundColor: '#fff',
-    },
-    durationOptionSelected: {
-        backgroundColor: '#FF385C',
-        borderColor: '#FF385C',
-    },
-    durationText: {
-        ...Typography.get(14),
-        color: '#333',
-    },
-    durationTextSelected: {
         color: '#fff',
-        fontWeight: 'bold',
     },
 });

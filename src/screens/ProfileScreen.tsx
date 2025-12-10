@@ -9,6 +9,7 @@ export const ProfileScreen = () => {
     const navigation = useNavigation<any>();
 
     const menuItems = [
+        { icon: 'stats-chart-outline', label: 'Host Dashboard', screen: 'Dashboard' },
         { icon: 'person-outline', label: 'Edit Profile', screen: 'EditProfile' },
         { icon: 'calendar-outline', label: 'My Bookings', screen: 'MyBookings' },
         { icon: 'heart-outline', label: 'Saved Properties', screen: 'SavedProperties' },
@@ -25,7 +26,10 @@ export const ProfileScreen = () => {
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.header}>
-                <Text style={styles.headerTitle}>Settings</Text>
+                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+                    <Ionicons name="arrow-back" size={24} color="#333" />
+                </TouchableOpacity>
+                <Text style={styles.headerTitle}>Profile</Text>
             </View>
 
             <ScrollView contentContainerStyle={styles.content}>
@@ -44,19 +48,55 @@ export const ProfileScreen = () => {
                     </TouchableOpacity>
                 </View>
 
+                {/* Become a Host Card */}
+                <TouchableOpacity
+                    style={styles.hostCard}
+                    onPress={() => navigation.navigate('BecomeHost')}
+                    activeOpacity={0.9}
+                >
+                    <View style={styles.hostCardContent}>
+                        <View style={styles.hostTextContainer}>
+                            <Text style={styles.hostTitle}>Become a Host</Text>
+                            <Text style={styles.hostSubtitle}>
+                                Earn extra income by listening your property with Basera.
+                            </Text>
+                        </View>
+                        <View style={styles.hostIconContainer}>
+                            <Ionicons name="home" size={32} color="#fff" />
+                        </View>
+                    </View>
+                </TouchableOpacity>
+
                 {/* Menu Items */}
                 <View style={styles.menuContainer}>
                     {menuItems.map((item, index) => (
                         <TouchableOpacity
                             key={index}
-                            style={styles.menuItem}
-                            onPress={() => navigation.navigate(item.screen)}
+                            style={[
+                                styles.menuItem,
+                                item.screen === 'Dashboard' && styles.menuItemDashboard
+                            ]}
+                            onPress={() => item.screen ? navigation.navigate(item.screen) : null}
                         >
-                            <View style={styles.menuIconContainer}>
-                                <Ionicons name={item.icon as any} size={22} color="#333" />
+                            <View style={[
+                                styles.menuIconContainer,
+                                item.screen === 'Dashboard' && styles.menuIconDashboard
+                            ]}>
+                                <Ionicons
+                                    name={item.icon as any}
+                                    size={22}
+                                    color={item.screen === 'Dashboard' ? '#FF385C' : '#333'}
+                                />
                             </View>
-                            <Text style={styles.menuLabel}>{item.label}</Text>
-                            <Ionicons name="chevron-forward" size={20} color="#ccc" />
+                            <Text style={[
+                                styles.menuLabel,
+                                item.screen === 'Dashboard' && styles.menuLabelDashboard
+                            ]}>{item.label}</Text>
+                            <Ionicons
+                                name="chevron-forward"
+                                size={20}
+                                color={item.screen === 'Dashboard' ? '#FF385C' : '#ccc'}
+                            />
                         </TouchableOpacity>
                     ))}
                 </View>
@@ -77,14 +117,19 @@ const styles = StyleSheet.create({
         backgroundColor: '#f8f9fa',
     },
     header: {
+        flexDirection: 'row',
+        alignItems: 'center',
         paddingHorizontal: 20,
         paddingVertical: 16,
         backgroundColor: '#fff',
         borderBottomWidth: 1,
         borderBottomColor: '#eee',
     },
+    backButton: {
+        marginRight: 16,
+    },
     headerTitle: {
-        ...Typography.get(24, 'bold'),
+        ...Typography.get(20, 'bold'),
         color: '#333',
     },
     content: {
@@ -113,7 +158,7 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     userName: {
-        ...Typography.get(18, 'bold'),
+        ...Typography.get(18, '600'),
         color: '#333',
         marginBottom: 4,
     },
@@ -126,6 +171,44 @@ const styles = StyleSheet.create({
         height: 36,
         borderRadius: 18,
         backgroundColor: '#FF385C',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    hostCard: {
+        backgroundColor: '#2E2E2E', // Dark card for contrast
+        borderRadius: 16,
+        marginBottom: 24,
+        overflow: 'hidden',
+        elevation: 4,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.15,
+        shadowRadius: 10,
+    },
+    hostCardContent: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        padding: 24,
+    },
+    hostTextContainer: {
+        flex: 1,
+        marginRight: 16,
+    },
+    hostTitle: {
+        ...Typography.get(20, 'bold'),
+        color: '#fff',
+        marginBottom: 8,
+    },
+    hostSubtitle: {
+        ...Typography.get(14),
+        color: '#ccc',
+        lineHeight: 20,
+    },
+    hostIconContainer: {
+        width: 56,
+        height: 56,
+        borderRadius: 28,
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -146,7 +229,7 @@ const styles = StyleSheet.create({
         paddingVertical: 16,
         paddingHorizontal: 20,
         borderBottomWidth: 1,
-        borderBottomColor: '#f0f0f0',
+        borderBottomColor: '#f8f9fa',
     },
     menuIconContainer: {
         width: 40,
@@ -159,7 +242,7 @@ const styles = StyleSheet.create({
     },
     menuLabel: {
         flex: 1,
-        ...Typography.get(16, '500'),
+        ...Typography.get(16, '400'),
         color: '#333',
     },
     logoutButton: {
@@ -174,5 +257,16 @@ const styles = StyleSheet.create({
         ...Typography.get(16, 'bold'),
         color: '#FF385C',
         marginLeft: 8,
+    },
+    menuItemDashboard: {
+        backgroundColor: '#FFF0F3',
+        marginTop: 8,
+    },
+    menuIconDashboard: {
+        backgroundColor: '#fff',
+    },
+    menuLabelDashboard: {
+        color: '#FF385C',
+        fontWeight: 'bold',
     },
 });

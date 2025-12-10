@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useFavorites } from '../context/FavoritesContext';
-import { FARMHOUSES } from '../types/farmhouse';
+import { FARMHOUSES, Farmhouse } from '../types/farmhouse';
 import { PropertyCard } from '../components/PropertyCard';
 import { Typography } from '../constants/typography';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,26 +14,33 @@ export const FavoritesScreen = () => {
 
     const favoriteProperties = FARMHOUSES.filter(item => favorites.includes(item.id));
 
-    const renderItem = ({ item }: { item: any }) => (
-        <PropertyCard
-            property={item}
-            onPress={() => navigation.navigate('Details', { farmhouse: item })}
-        />
-    );
+    const renderItem = useCallback(({ item }: { item: Farmhouse }) => (
+        <PropertyCard farmhouse={item} />
+    ), []);
+
+    const keyExtractor = useCallback((item: Farmhouse) => item.id, []);
 
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.header}>
-                <Text style={styles.headerTitle}>Favorites</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <TouchableOpacity onPress={() => navigation.goBack()} style={{ marginRight: 12 }}>
+                        <Ionicons name="arrow-back" size={24} color="#333" />
+                    </TouchableOpacity>
+                    <Text style={styles.headerTitle}>Favorites</Text>
+                </View>
             </View>
 
             {favoriteProperties.length > 0 ? (
                 <FlatList
                     data={favoriteProperties}
                     renderItem={renderItem}
-                    keyExtractor={item => item.id}
+                    keyExtractor={keyExtractor}
                     contentContainerStyle={styles.listContent}
                     showsVerticalScrollIndicator={false}
+                    removeClippedSubviews={true}
+                    maxToRenderPerBatch={5}
+                    windowSize={5}
                 />
             ) : (
                 <View style={styles.emptyContainer}>

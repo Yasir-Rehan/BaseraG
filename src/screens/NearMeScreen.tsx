@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -7,30 +7,28 @@ import { PropertyCard } from '../components/PropertyCard';
 import { Typography } from '../constants/typography';
 import { Ionicons } from '@expo/vector-icons';
 
-// Mock function to add random distance
-const getPropertiesWithDistance = () => {
-    return FARMHOUSES.map(item => ({
-        ...item,
-        distance: (Math.random() * 10 + 1).toFixed(1) // Random distance between 1 and 11 km
-    })).sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance));
-};
-
 export const NearMeScreen = () => {
     const navigation = useNavigation<any>();
-    const properties = getPropertiesWithDistance();
 
-    const renderItem = ({ item }: { item: any }) => (
+    // Memoize properties with distance
+    const properties = useMemo(() => {
+        return FARMHOUSES.map(item => ({
+            ...item,
+            distance: (Math.random() * 10 + 1).toFixed(1)
+        })).sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance));
+    }, []);
+
+    const renderItem = useCallback(({ item }: { item: any }) => (
         <View>
-            <PropertyCard
-                property={item}
-                onPress={() => navigation.navigate('Details', { farmhouse: item })}
-            />
+            <PropertyCard farmhouse={item} />
             <View style={styles.distanceTag}>
                 <Ionicons name="location" size={12} color="#fff" />
                 <Text style={styles.distanceText}>{item.distance} km away</Text>
             </View>
         </View>
-    );
+    ), []);
+
+    const keyExtractor = useCallback((item: any) => item.id, []);
 
     return (
         <SafeAreaView style={styles.container}>
@@ -39,7 +37,7 @@ export const NearMeScreen = () => {
                     <Text style={styles.headerTitle}>Near Me</Text>
                     <Text style={styles.headerSubtitle}>Properties around your location</Text>
                 </View>
-                <TouchableOpacity style={styles.mapButton}>
+                <TouchableOpacity style={styles.mapButton} activeOpacity={0.7}>
                     <Ionicons name="map-outline" size={20} color="#FF385C" />
                     <Text style={styles.mapButtonText}>Map View</Text>
                 </TouchableOpacity>
@@ -48,9 +46,12 @@ export const NearMeScreen = () => {
             <FlatList
                 data={properties}
                 renderItem={renderItem}
-                keyExtractor={item => item.id}
+                keyExtractor={keyExtractor}
                 contentContainerStyle={styles.listContent}
                 showsVerticalScrollIndicator={false}
+                removeClippedSubviews={true}
+                maxToRenderPerBatch={5}
+                windowSize={5}
             />
         </SafeAreaView>
     );
@@ -70,6 +71,13 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
         borderBottomWidth: 1,
         borderBottomColor: '#eee',
+    },
+    headerLeft: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    backButton: {
+        marginRight: 12,
     },
     headerTitle: {
         ...Typography.get(24, 'bold'),

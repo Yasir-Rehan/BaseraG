@@ -11,6 +11,7 @@ export interface Farmhouse {
     bedrooms: number;
     bathrooms: number;
     area: number;
+    isBoosted?: boolean;
     owner: {
         name: string;
         image: string;
@@ -36,6 +37,7 @@ export const FARMHOUSES: Farmhouse[] = [
         bedrooms: 4,
         bathrooms: 3,
         area: 3500,
+        isBoosted: true,
         owner: {
             name: 'Rajesh Kumar',
             image: 'https://ui-avatars.com/api/?name=Rajesh+Kumar&background=0D8ABC&color=fff',
@@ -58,6 +60,7 @@ export const FARMHOUSES: Farmhouse[] = [
         bedrooms: 5,
         bathrooms: 5,
         area: 4500,
+        isBoosted: true,
         owner: {
             name: 'Priya Sharma',
             image: 'https://ui-avatars.com/api/?name=Priya+Sharma&background=FF385C&color=fff',
@@ -124,6 +127,7 @@ export const FARMHOUSES: Farmhouse[] = [
         bedrooms: 6,
         bathrooms: 6,
         area: 6000,
+        isBoosted: true,
         owner: {
             name: 'Vikram Singh',
             image: 'https://ui-avatars.com/api/?name=Vikram+Singh&background=9C27B0&color=fff',

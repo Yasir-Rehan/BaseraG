@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TextInput, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TextInput, ScrollView, TouchableOpacity, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -10,15 +10,14 @@ import { PropertyCard } from '../components/PropertyCard';
 import { CategoryPill } from '../components/CategoryPill';
 import { FilterModal } from '../components/FilterModal';
 import { Typography } from '../constants/typography';
+import { FeaturedSlider } from '../components/FeaturedSlider';
 
 type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Main'>;
 
 const CATEGORIES = [
     { id: 'all', label: 'All', icon: null },
-    { id: 'house', label: 'House', icon: 'home' },
-    { id: 'apartment', label: 'Apartment', icon: 'business' },
-    { id: 'villa', label: 'Villa', icon: 'star' },
-    { id: 'cottage', label: 'Cottage', icon: 'leaf' },
+    { id: 'classic', label: 'Classic', icon: null },
+    { id: 'premium', label: 'Premium', icon: null },
 ];
 
 export const HomeScreen = () => {
@@ -30,7 +29,12 @@ export const HomeScreen = () => {
 
     const filteredProperties = FARMHOUSES.filter(item => {
         // Category Filter
-        const matchesCategory = selectedCategory === 'all' || item.type?.toLowerCase() === selectedCategory;
+        let matchesCategory = true;
+        if (selectedCategory === 'classic') {
+            matchesCategory = item.basePrice <= 19999;
+        } else if (selectedCategory === 'premium') {
+            matchesCategory = item.basePrice > 19999;
+        }
 
         // Search Filter
         const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -43,14 +47,9 @@ export const HomeScreen = () => {
             if (activeFilters.location && !item.location.toLowerCase().includes(activeFilters.location.toLowerCase())) {
                 matchesFilters = false;
             }
-            // BHK (Assuming type maps to BHK for now or we need to add BHK to Farmhouse type properly if strictly needed, 
-            // but for now let's map 'house' -> '2 BHK' etc or just skip if data doesn't have it. 
-            // Wait, I didn't add 'bhk' field to Farmhouse, I added 'bedrooms'. 
-            // So I should filter by bedrooms. '1 BHK' -> 1 bedroom, etc.)
+            // Bedrooms/BHK
             if (activeFilters.bhk && activeFilters.bhk.length > 0) {
                 const bhkMatch = activeFilters.bhk.some((bhk: string) => {
-                    if (bhk === 'Villa') return item.type === 'villa';
-                    if (bhk === 'Cottage') return item.type === 'cottage';
                     const bedrooms = parseInt(bhk.split(' ')[0]);
                     return item.bedrooms === bedrooms;
                 });
@@ -73,9 +72,42 @@ export const HomeScreen = () => {
 
     const renderItem = ({ item }: { item: Farmhouse }) => (
         <PropertyCard
-            property={item}
-            onPress={() => navigation.navigate('Details', { farmhouse: item })}
+            farmhouse={item}
         />
+    );
+
+    const ListHeader = () => (
+        <View>
+            <View style={styles.searchContainer}>
+                <View style={styles.searchBar}>
+                    <Ionicons name="search" size={20} color="#666" style={styles.searchIcon} />
+                    <TextInput
+                        style={styles.searchInput}
+                        placeholder="Search properties..."
+                        value={searchQuery}
+                        onChangeText={setSearchQuery}
+                        placeholderTextColor="#999"
+                    />
+                </View>
+                <TouchableOpacity style={styles.filterButton} onPress={() => setIsFilterVisible(true)}>
+                    <Ionicons name="options-outline" size={24} color="#333" />
+                </TouchableOpacity>
+            </View>
+
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoriesList}>
+                {CATEGORIES.map((cat) => (
+                    <CategoryPill
+                        key={cat.id}
+                        label={cat.label}
+                        // iconName={cat.icon as any}
+                        isSelected={selectedCategory === cat.id}
+                        onPress={() => setSelectedCategory(cat.id)}
+                    />
+                ))}
+            </ScrollView>
+
+            <FeaturedSlider properties={FARMHOUSES} />
+        </View>
     );
 
     return (
@@ -99,42 +131,13 @@ export const HomeScreen = () => {
                 </TouchableOpacity>
             </View>
 
-            <View style={styles.searchContainer}>
-                <View style={styles.searchBar}>
-                    <Ionicons name="search" size={20} color="#666" style={styles.searchIcon} />
-                    <TextInput
-                        style={styles.searchInput}
-                        placeholder="Search properties..."
-                        value={searchQuery}
-                        onChangeText={setSearchQuery}
-                        placeholderTextColor="#999"
-                    />
-                </View>
-                <TouchableOpacity style={styles.filterButton} onPress={() => setIsFilterVisible(true)}>
-                    <Ionicons name="options-outline" size={24} color="#333" />
-                </TouchableOpacity>
-            </View>
-
-            <View>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoriesList}>
-                    {CATEGORIES.map((cat) => (
-                        <CategoryPill
-                            key={cat.id}
-                            label={cat.label}
-                            iconName={cat.icon as any}
-                            isSelected={selectedCategory === cat.id}
-                            onPress={() => setSelectedCategory(cat.id)}
-                        />
-                    ))}
-                </ScrollView>
-            </View>
-
             <FlatList
                 data={filteredProperties}
                 renderItem={renderItem}
                 keyExtractor={(item) => item.id}
                 contentContainerStyle={styles.listContent}
                 showsVerticalScrollIndicator={false}
+                ListHeaderComponent={ListHeader}
             />
 
             <FilterModal
@@ -157,6 +160,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: 20,
         paddingVertical: 16,
+        backgroundColor: '#f8f9fa',
+        zIndex: 10,
     },
     locationContainer: {
         flexDirection: 'row',
@@ -188,7 +193,6 @@ const styles = StyleSheet.create({
     locationValue: {
         ...Typography.get(14, '600'),
         color: '#333',
-        // marginHorizontal: 4, // Removed for alignment
     },
     notificationButton: {
         padding: 8,
@@ -257,10 +261,9 @@ const styles = StyleSheet.create({
     },
     categoriesList: {
         paddingHorizontal: 20,
-        paddingBottom: 16,
+        paddingBottom: 20, // Increased bottom padding for separation
     },
     listContent: {
-        paddingHorizontal: 20,
         paddingBottom: 20,
     },
 });
