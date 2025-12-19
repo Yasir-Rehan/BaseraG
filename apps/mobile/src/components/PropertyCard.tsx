@@ -18,17 +18,28 @@ const PropertyCardComponent: React.FC<PropertyCardProps> = ({ farmhouse }) => {
     const navigation = useNavigation<any>();
     const [activeSlide, setActiveSlide] = useState(0);
     const scrollX = useRef(new Animated.Value(0)).current;
-    const { isFavorite, addFavorite, removeFavorite } = useFavorites();
 
-    const favorite = isFavorite ? isFavorite(farmhouse.id) : false;
+    // Safely access favorites context
+    let favorite = false;
+    let toggleFavorite = () => { };
 
-    const toggleFavorite = useCallback(() => {
-        if (favorite) {
-            removeFavorite(farmhouse.id);
-        } else {
-            addFavorite(farmhouse.id);
+    try {
+        const favoritesContext = useFavorites();
+        if (favoritesContext) {
+            const { isFavorite, addFavorite, removeFavorite } = favoritesContext;
+            favorite = isFavorite ? isFavorite(farmhouse.id) : false;
+
+            toggleFavorite = () => {
+                if (favorite) {
+                    removeFavorite(farmhouse.id);
+                } else {
+                    addFavorite(farmhouse.id);
+                }
+            };
         }
-    }, [favorite, farmhouse.id, addFavorite, removeFavorite]);
+    } catch (e) {
+        console.warn("FavoritesContext not available");
+    }
 
     const handlePress = useCallback(() => {
         if (navigation) {
@@ -242,4 +253,4 @@ const styles = StyleSheet.create({
 });
 
 export const PropertyCard = memo(PropertyCardComponent);
-
+export default PropertyCard;
