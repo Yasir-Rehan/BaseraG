@@ -6,6 +6,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { Typography } from '../constants/typography';
+import { Colors } from '../constants/colors';
 import { useFavorites } from '../context/FavoritesContext';
 import { BookingModal } from '../components/BookingModal';
 import { CustomDropdown } from '../components/CustomDropdown';
@@ -128,12 +129,33 @@ export const DetailsScreen = () => {
                 </View>
 
                 <View style={styles.content}>
-                    {/* Title & Location */}
-                    <Text style={styles.name}>{farmhouse.name}</Text>
+                    {/* Title & BaseraScore Row */}
+                    <View style={styles.titleRow}>
+                        <Text style={styles.name}>{farmhouse.name}</Text>
+                        <View style={styles.scoreBox}>
+                            <Ionicons name="star" size={14} color="#FFD700" style={{ marginRight: 4 }} />
+                            <Text style={styles.scoreValue}>{farmhouse.baseraScore}</Text>
+                            <Text style={styles.scoreMax}>/10</Text>
+                        </View>
+                    </View>
+
+                    {/* Location */}
                     <View style={styles.locationRow}>
                         <Ionicons name="location-outline" size={16} color="#666" />
                         <Text style={styles.location}>{farmhouse.location}</Text>
                     </View>
+
+                    {/* Verified Badge */}
+                    <TouchableOpacity style={styles.verifiedBanner}>
+                        <View style={styles.verifiedIconBox}>
+                            <Ionicons name="shield-checkmark" size={20} color="#fff" />
+                        </View>
+                        <View style={styles.verifiedContent}>
+                            <Text style={styles.verifiedTitle}>Verified on {farmhouse.verifiedDate}</Text>
+                            <Text style={styles.verifiedSubtitle}>Tap to view verification photos</Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={20} color={Colors.trust} />
+                    </TouchableOpacity>
 
                     {/* Stats Row */}
                     <View style={styles.statsContainer}>
@@ -154,23 +176,6 @@ export const DetailsScreen = () => {
                         />
                     </View>
 
-                    {/* Owner Info */}
-                    <View style={styles.ownerContainer}>
-                        <Image source={{ uri: farmhouse.owner.image }} style={styles.ownerImage} />
-                        <View style={styles.ownerInfo}>
-                            <Text style={styles.ownerName}>{farmhouse.owner.name}</Text>
-                            <Text style={styles.ownerRole}>{farmhouse.owner.role}</Text>
-                        </View>
-                        <View style={styles.ownerActions}>
-                            <TouchableOpacity style={styles.ownerActionButton} activeOpacity={0.7}>
-                                <Ionicons name="chatbubble-ellipses-outline" size={20} color="#FF385C" />
-                            </TouchableOpacity>
-                            <TouchableOpacity style={styles.ownerActionButton} activeOpacity={0.7}>
-                                <Ionicons name="call-outline" size={20} color="#FF385C" />
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-
                     {/* Amenities */}
                     <Text style={styles.sectionTitle}>Home Facilities</Text>
                     <ScrollView
@@ -188,27 +193,47 @@ export const DetailsScreen = () => {
                     <Text style={styles.sectionTitle}>Description</Text>
                     <Text style={styles.description}>{farmhouse.description}</Text>
 
-                    {/* Duration Selection - Modern Pill Style */}
+                    {/* Duration Selection - Dropdown */}
                     <Text style={styles.sectionTitle}>Select Duration</Text>
-                    <View style={styles.durationContainer}>
-                        {DURATION_OPTIONS.map((option) => (
-                            <TouchableOpacity
-                                key={option}
-                                style={[
-                                    styles.durationPill,
-                                    durationString === option && styles.durationPillActive
-                                ]}
-                                onPress={() => setDurationString(option)}
-                                activeOpacity={0.7}
-                            >
-                                <Text style={[
-                                    styles.durationPillText,
-                                    durationString === option && styles.durationPillTextActive
-                                ]}>
-                                    {option}
-                                </Text>
-                            </TouchableOpacity>
-                        ))}
+                    <CustomDropdown
+                        options={DURATION_OPTIONS}
+                        value={durationString}
+                        onSelect={setDurationString}
+                        placeholder="Select duration"
+                    />
+
+                    {/* Reviews Section */}
+                    <Text style={styles.sectionTitle}>Reviews</Text>
+                    <View style={styles.reviewsContainer}>
+                        <ReviewItem
+                            name="Priya M."
+                            date="Dec 2025"
+                            rating={9.2}
+                            comment="Amazing property! The photos matched exactly. Highly recommend for families."
+                        />
+                        <ReviewItem
+                            name="Rahul S."
+                            date="Nov 2025"
+                            rating={8.8}
+                            comment="Clean, well-maintained, and the host was very responsive."
+                        />
+                        <TouchableOpacity style={styles.viewAllReviews}>
+                            <Text style={styles.viewAllReviewsText}>View all 24 reviews</Text>
+                            <Ionicons name="chevron-forward" size={16} color={Colors.primary} />
+                        </TouchableOpacity>
+                    </View>
+
+                    {/* Map Section */}
+                    <Text style={styles.sectionTitle}>Location</Text>
+                    <View style={styles.mapContainer}>
+                        <View style={styles.mapPlaceholder}>
+                            <Ionicons name="map" size={40} color={Colors.textMuted} />
+                            <Text style={styles.mapPlaceholderText}>Map view coming soon</Text>
+                        </View>
+                        <View style={styles.locationInfo}>
+                            <Ionicons name="location" size={16} color={Colors.primary} />
+                            <Text style={styles.locationInfoText}>{farmhouse.location}</Text>
+                        </View>
                     </View>
                 </View>
             </ScrollView>
@@ -224,7 +249,7 @@ export const DetailsScreen = () => {
                     onPress={handleBookNow}
                     activeOpacity={0.8}
                 >
-                    <Text style={styles.bookButtonText}>Book Now</Text>
+                    <Text style={styles.bookButtonText}>Enquire</Text>
                 </TouchableOpacity>
             </View>
 
@@ -251,8 +276,28 @@ const StatItem = React.memo(({ icon, label, value }: { icon: any; label: string;
 
 const AmenityChip = React.memo(({ amenity }: { amenity: string }) => (
     <View style={styles.amenityChip}>
-        <Ionicons name="checkmark-circle-outline" size={20} color="#FF385C" style={styles.amenityIcon} />
+        <Ionicons name="checkmark-circle-outline" size={18} color="#FF385C" style={styles.amenityIcon} />
         <Text style={styles.amenityText}>{amenity}</Text>
+    </View>
+));
+
+// Review Item Component
+const ReviewItem = React.memo(({ name, date, rating, comment }: { name: string; date: string; rating: number; comment: string }) => (
+    <View style={styles.reviewItem}>
+        <View style={styles.reviewHeader}>
+            <View style={styles.reviewAvatar}>
+                <Text style={styles.reviewAvatarText}>{name.charAt(0)}</Text>
+            </View>
+            <View style={styles.reviewMeta}>
+                <Text style={styles.reviewName}>{name}</Text>
+                <Text style={styles.reviewDate}>{date}</Text>
+            </View>
+            <View style={styles.reviewRating}>
+                <Ionicons name="star" size={12} color="#FFD700" />
+                <Text style={styles.reviewRatingText}>{rating}</Text>
+            </View>
+        </View>
+        <Text style={styles.reviewComment}>{comment}</Text>
     </View>
 ));
 
@@ -312,20 +357,73 @@ const styles = StyleSheet.create({
     content: {
         padding: 20,
     },
-    name: {
-        ...Typography.get(24, 'bold'),
-        color: '#333',
+    titleRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
         marginBottom: 8,
+    },
+    name: {
+        ...Typography.get(20, '600'),
+        color: '#333',
+        flex: 1,
+    },
+    scoreBox: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#1a1a1a',
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+        borderRadius: 8,
+    },
+    scoreValue: {
+        ...Typography.get(16, '700'),
+        color: '#fff',
+    },
+    scoreMax: {
+        ...Typography.get(12, '500'),
+        color: 'rgba(255,255,255,0.7)',
     },
     locationRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 24,
+        marginBottom: 16,
     },
     location: {
         ...Typography.get(14),
         color: '#666',
         marginLeft: 4,
+    },
+    verifiedBanner: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: Colors.trustLight,
+        padding: 14,
+        borderRadius: 14,
+        marginBottom: 20,
+        borderWidth: 1,
+        borderColor: Colors.trust + '30',
+    },
+    verifiedIconBox: {
+        width: 36,
+        height: 36,
+        borderRadius: 10,
+        backgroundColor: Colors.trust,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginRight: 12,
+    },
+    verifiedContent: {
+        flex: 1,
+    },
+    verifiedTitle: {
+        ...Typography.get(14, '600'),
+        color: Colors.verified,
+        marginBottom: 2,
+    },
+    verifiedSubtitle: {
+        ...Typography.get(12, '400'),
+        color: Colors.textSecondary,
     },
     statsContainer: {
         flexDirection: 'row',
@@ -396,7 +494,7 @@ const styles = StyleSheet.create({
         marginLeft: 12,
     },
     sectionTitle: {
-        ...Typography.get(18, 'bold'),
+        ...Typography.get(18, '600'),
         color: '#333',
         marginBottom: 12,
     },
@@ -480,7 +578,101 @@ const styles = StyleSheet.create({
         borderRadius: 16,
     },
     bookButtonText: {
-        ...Typography.get(16, 'bold'),
+        ...Typography.get(14, 'bold'),
         color: '#fff',
+    },
+    // Reviews styles
+    reviewsContainer: {
+        marginBottom: 20,
+    },
+    reviewItem: {
+        backgroundColor: '#F8F9FA',
+        padding: 14,
+        borderRadius: 12,
+        marginBottom: 12,
+    },
+    reviewHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 10,
+    },
+    reviewAvatar: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        backgroundColor: Colors.primary,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginRight: 10,
+    },
+    reviewAvatarText: {
+        ...Typography.get(14, '600'),
+        color: '#fff',
+    },
+    reviewMeta: {
+        flex: 1,
+    },
+    reviewName: {
+        ...Typography.get(13, '600'),
+        color: '#333',
+    },
+    reviewDate: {
+        ...Typography.get(11, '400'),
+        color: '#999',
+    },
+    reviewRating: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#1a1a1a',
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 6,
+    },
+    reviewRatingText: {
+        ...Typography.get(12, '600'),
+        color: '#fff',
+        marginLeft: 4,
+    },
+    reviewComment: {
+        ...Typography.get(12, '400'),
+        color: '#666',
+        lineHeight: 18,
+    },
+    viewAllReviews: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 12,
+    },
+    viewAllReviewsText: {
+        ...Typography.get(13, '600'),
+        color: Colors.primary,
+        marginRight: 4,
+    },
+    // Map styles
+    mapContainer: {
+        marginBottom: 20,
+    },
+    mapPlaceholder: {
+        height: 150,
+        backgroundColor: '#F0F0F0',
+        borderRadius: 12,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 12,
+    },
+    mapPlaceholderText: {
+        ...Typography.get(12, '400'),
+        color: Colors.textMuted,
+        marginTop: 8,
+    },
+    locationInfo: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    locationInfoText: {
+        ...Typography.get(13, '500'),
+        color: '#333',
+        marginLeft: 8,
     },
 });

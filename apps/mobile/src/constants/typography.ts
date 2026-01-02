@@ -6,14 +6,13 @@ import { Platform, TextStyle } from 'react-native';
  * On iOS, fontWeight property works with a single font family.
  */
 export const getTypography = (
-    fontSize: number, 
+    fontSize: number,
     fontWeight: TextStyle['fontWeight'] = '400'
 ): TextStyle => {
-    
+
     if (Platform.OS === 'android') {
-        // Android requires specific font files for each weight
         let fontFamily = 'Inter-Regular';
-        
+
         switch (fontWeight) {
             case '100':
                 fontFamily = 'Inter-Thin';
@@ -45,14 +44,13 @@ export const getTypography = (
                 fontFamily = 'Inter-Black';
                 break;
         }
-        
+
         return {
             fontFamily,
             fontSize,
         };
     }
-    
-    // iOS handles fontWeight properly with a single font family
+
     return {
         fontFamily: 'Inter',
         fontSize,
@@ -60,7 +58,49 @@ export const getTypography = (
     };
 };
 
+/**
+ * Returns typography style with Montserrat font family (for headings).
+ */
+export const getMontserrat = (
+    fontSize: number,
+    fontWeight: TextStyle['fontWeight'] = '500'
+): TextStyle => {
+    if (Platform.OS === 'android') {
+        let fontFamily = 'Montserrat-Medium';
+
+        switch (fontWeight) {
+            case '400':
+            case 'normal':
+                fontFamily = 'Montserrat-Regular';
+                break;
+            case '500':
+                fontFamily = 'Montserrat-Medium';
+                break;
+            case '600':
+                fontFamily = 'Montserrat-SemiBold';
+                break;
+            case '700':
+            case 'bold':
+                fontFamily = 'Montserrat-Bold';
+                break;
+        }
+
+        return {
+            fontFamily,
+            fontSize,
+        };
+    }
+
+    return {
+        fontFamily: 'Montserrat',
+        fontSize,
+        fontWeight,
+    };
+};
+
 export const Typography = {
-    get: (size: number, weight: TextStyle['fontWeight'] = '400') => 
+    get: (size: number, weight: TextStyle['fontWeight'] = '400') =>
         getTypography(size, weight),
+    heading: (size: number, weight: TextStyle['fontWeight'] = '500') =>
+        getMontserrat(size, weight),
 };

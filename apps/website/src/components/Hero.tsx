@@ -1,135 +1,117 @@
-
 "use client";
 
 import React from "react";
 import Link from "next/link";
 import { Button } from "./ui/button";
-import { MoveRight, ShieldCheck, PlayCircle, Phone, Star, MapPin, ContrastIcon, FileText } from "lucide-react";
+import { ArrowRight, Home, Star } from "lucide-react";
 import { motion } from "framer-motion";
-import HeroImageSlider from "./HeroImageSlider";
+import FeaturedProperties from "./FeaturedProperties";
 
 const Hero = () => {
-    // Animation variants (kept same)
     const containerVariants = {
         hidden: { opacity: 0 },
         visible: {
             opacity: 1,
-            transition: { staggerChildren: 0.2, delayChildren: 0.1 }
-        }
+            transition: { staggerChildren: 0.2, delayChildren: 0.1 },
+        },
     };
 
     const itemVariants = {
         hidden: { opacity: 0, y: 30 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.6 } }
+        visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
     };
 
+    // Hero.tsx update
     return (
-        <section className="relative min-h-screen flex items-center pt-20 pb-12 overflow-hidden bg-white">
-            <div className="container mx-auto px-6 lg:px-8">
-                <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <section className="relative min-h-[90vh] flex flex-col justify-start pt-28 pb-10 overflow-hidden bg-white">
+            {/* Background Blobs */}
+            <div className="absolute top-20 left-10 w-64 h-64 bg-[#dcfce7] rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+            <div className="absolute top-20 right-10 w-64 h-64 bg-[#FF385C]/10 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+            <div className="absolute -bottom-32 left-20 w-72 h-72 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-4000"></div>
 
-                    {/* Text Content */}
-                    <motion.div
-                        initial="hidden"
-                        animate="visible"
-                        variants={containerVariants}
-                        className="space-y-8"
-                    >
-                        <motion.div variants={itemVariants}>
-                            <span className="inline-flex items-center rounded-full bg-green-100 px-4 py-1.5 text-sm font-bold text-green-700 uppercase tracking-wide">
-                                Quality Stays, Quality Memories.
-                            </span>
-                        </motion.div>
+            {/* Vector Decorations */}
+            <div className="absolute top-1/4 left-[5%] opacity-15 hidden lg:block">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#152238" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 12h18M3 6h18M3 18h18" />
+                </svg>
+            </div>
+            <div className="absolute bottom-1/3 right-[5%] opacity-15 hidden lg:block rotate-12">
+                <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#FF385C" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="m14.5 9-5 5" />
+                    <path d="m9.5 9 5 5" />
+                </svg>
+            </div>
 
-                        <motion.h1
-                            variants={itemVariants}
-                            className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-neutral-900 leading-[1.1]"
-                        >
-                            Rest Assured. <br />
-                            <span className="text-neutral-500">Getaway Stays that don't lie.</span>
-                        </motion.h1>
-
-                        <motion.p
-                            variants={itemVariants}
-                            className="text-lg md:text-xl text-neutral-600 max-w-[600px] leading-relaxed"
-                        >
-                            Regular checks. Clear rules. On-call support. <br /><strong className="text-neutral-900">Zero catfish listings.</strong>
-                        </motion.p>
-
-                        <motion.div
-                            variants={itemVariants}
-                            className="flex flex-col sm:flex-row gap-4 pt-4"
-                        >
-                            <Link href="/properties">
-                                <motion.button
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    className="bg-primary text-white h-14 px-8 text-lg rounded-xl font-semibold shadow-xl hover:shadow-2xl transition-all duration-300"
-                                >
-                                    View Properties
-                                </motion.button>
-                            </Link>
-                            <Link href="/host/onboarding">
-                                <Button size="lg" variant="outline" className="h-14 px-8 text-lg rounded-xl border-2 hover:bg-neutral-50 group">
-                                    Become a Host
-                                    <MoveRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                                </Button>
-                            </Link>
-                        </motion.div>
-
-                        {/* Trust Indicators */}
-                        <motion.div
-                            variants={itemVariants}
-                            className="pt-8 flex flex-wrap items-center gap-6 text-sm font-medium text-neutral-500"
-                        >
-                            <div className="flex items-center gap-2">
-                                <ShieldCheck className="w-5 h-5 text-green-600" />
-                                <span>Regular Checks</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <FileText className="w-5 h-5 text-primary" />
-                                <span>Clear Rules</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <Phone className="w-5 h-5 text-primary" />
-                                <span>On-Call Support</span>
-                            </div>
-                        </motion.div>
+            {/* Main Content - Full Width */}
+            <div className="w-full text-center relative z-10">
+                <motion.div
+                    initial="hidden"
+                    animate="visible"
+                    variants={containerVariants}
+                    className="flex flex-col items-center max-w-5xl mx-auto px-6 mb-12"
+                >
+                    <motion.div variants={itemVariants} className="mb-4 -mt-5">
+                        {/* Badge */}
+                        <div className="bg-green-100 text-green-700 px-4 py-1.5 mt-15 -mb-4 rounded-full text-xs font-bold tracking-wide uppercase font-inter">
+                            Quality Stays, Quality Memories
+                        </div>
                     </motion.div>
 
-                    {/* Hero Image Slider */}
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
-                        className="relative hidden lg:block"
+                    <motion.h1
+                        variants={itemVariants}
+                        className="text-4xl mt-4 md:text-5xl lg:text-6xl tracking-tight text-[#152238] leading-[1.1] hero-heading-force"
                     >
-                        <motion.div
-                            whileHover={{ y: -5, scale: 1.02, boxShadow: "0 30px 60px -15px rgba(0, 0, 0, 0.3)" }}
-                            transition={{ duration: 0.5, ease: "easeOut" }}
-                            className="relative rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white aspect-[4/3] cursor-pointer"
-                        >
-                            <HeroImageSlider />
+                        Rest assured. <br />
+                        <span className="text-[#152238] hero-heading-force">Destinations that don&apos;t lie.</span>
+                    </motion.h1>
 
-                            {/* Floating Tags - Keep these overlaying the slider */}
-                            <div className="absolute top-6 left-6 inline-flex items-center gap-2 bg-white/95 backdrop-blur-md px-4 py-2 rounded-full shadow-lg z-10">
-                                <ShieldCheck className="w-4 h-4 text-green-600" />
-                                <span className="text-sm font-bold text-green-700">Verified Dec 2025</span>
-                            </div>
+                    <motion.p
+                        variants={itemVariants}
+                        className="text-base md:text-lg mt-3 text-neutral-600 max-w-[550px] leading-relaxed mx-auto font-inter"
+                    >
+                        Book only the best Farmstays of Hyderabad.
+                    </motion.p>
 
-
-
-                            <div className="absolute top-6 right-6 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1 z-10">
-                                <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                                <span className="font-bold text-neutral-900">4.9 Peace Score</span>
-                            </div>
-                        </motion.div>
-
-                        {/* Decorative Element Behind */}
-                        <div className="absolute -z-10 top-10 -right-10 w-full h-full bg-primary/5 rounded-[2rem]"></div>
+                    <motion.div
+                        variants={itemVariants}
+                        className="flex flex-col sm:flex-row -mb-3 items-center gap-6 mt-8 justify-center"
+                    >
+                        <Link href="/properties">
+                            <Button className="bg-[#FF385C] text-white hover:bg-[#FF385C] rounded-full px-8 h-14 text-lg font-semibold shadow-xl shadow-red-200 hover:scale-105 hover:shadow-2xl transition-all duration-300 flex items-center gap-2 group font-inter">
+                                View Properties
+                                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                            </Button>
+                        </Link>
+                        <Link href="/host/onboarding">
+                            <Button variant="outline" className="bg-white text-[#152238] border-2 border-neutral-100 hover:border-[#FF385C] hover:text-[#FF385C] hover:bg-white rounded-full px-8 h-14 text-lg font-semibold hover:scale-105 hover:shadow-lg transition-all duration-300 flex items-center gap-2 font-inter">
+                                <Home className="w-5 h-5" />
+                                Become a Host
+                            </Button>
+                        </Link>
                     </motion.div>
+                </motion.div>
 
-                </div>
+                {/* Featured Properties Section */}
+                <motion.div
+                    initial={{ opacity: 0, y: 40 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.8, duration: 0.8 }}
+                    className="mt-25 w-full bg-[#FEFCE8] border-y border-[#FEF08A]"
+                >
+                    <div className="w-full pt-2 pb-1 flex items-center justify-center gap-2">
+                        <h3 className="text-xl hero-heading-force text-[#854D0E] tracking-tight">
+                            Featured
+                        </h3>
+                        <div className="bg-black rounded-full p-1.5 flex items-center justify-center">
+                            <Star className="w-auto h-4 text-[#FFD700] fill-[#FFD700]" />
+                        </div>
+                    </div>
+                    <div className="pb-8">
+                        <FeaturedProperties />
+                    </div>
+                </motion.div>
+
             </div>
         </section>
     );

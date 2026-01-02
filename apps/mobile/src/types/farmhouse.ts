@@ -5,12 +5,15 @@ export interface Farmhouse {
     images: string[];
     basePrice: number; // Price for 12h
     rating: number;
+    baseraScore: number; // Out of 10
+    verifiedDate: string; // e.g., "15 Dec 2025"
     location: string;
     amenities: string[];
     type: 'house' | 'apartment' | 'villa' | 'cottage';
     bedrooms: number;
     bathrooms: number;
     area: number;
+    maxGuests: number; // Maximum number of guests allowed
     isBoosted?: boolean;
     owner: {
         name: string;
@@ -31,12 +34,15 @@ export const FARMHOUSES: Farmhouse[] = [
         ],
         basePrice: 12000,
         rating: 4.8,
+        baseraScore: 9.2,
+        verifiedDate: '28 Dec 2025',
         location: 'Lonavala, Maharashtra',
         amenities: ['Pool', 'WiFi', 'BBQ', 'Parking', 'Garden', 'Pet Friendly'],
         type: 'house',
         bedrooms: 4,
         bathrooms: 3,
         area: 3500,
+        maxGuests: 12,
         isBoosted: true,
         owner: {
             name: 'Rajesh Kumar',
@@ -54,12 +60,15 @@ export const FARMHOUSES: Farmhouse[] = [
         ],
         basePrice: 18000,
         rating: 4.9,
+        baseraScore: 9.5,
+        verifiedDate: '22 Dec 2025',
         location: 'Mahabaleshwar, Maharashtra',
         amenities: ['Pool', 'AC', 'Kitchen', 'Mountain View', 'Jacuzzi', 'WiFi'],
         type: 'villa',
         bedrooms: 5,
         bathrooms: 5,
         area: 4500,
+        maxGuests: 15,
         isBoosted: true,
         owner: {
             name: 'Priya Sharma',
@@ -77,12 +86,15 @@ export const FARMHOUSES: Farmhouse[] = [
         ],
         basePrice: 6000,
         rating: 4.5,
+        baseraScore: 8.4,
+        verifiedDate: '18 Dec 2025',
         location: 'Coorg, Karnataka',
         amenities: ['Fireplace', 'Garden', 'Pets Allowed', 'Bonfire', 'Trekking'],
         type: 'cottage',
         bedrooms: 2,
         bathrooms: 1,
         area: 1200,
+        maxGuests: 6,
         owner: {
             name: 'Amit Patel',
             image: 'https://ui-avatars.com/api/?name=Amit+Patel&background=4CAF50&color=fff',
@@ -99,12 +111,15 @@ export const FARMHOUSES: Farmhouse[] = [
         ],
         basePrice: 15000,
         rating: 4.7,
+        baseraScore: 8.8,
+        verifiedDate: '25 Dec 2025',
         location: 'Pawna Lake, Maharashtra',
         amenities: ['Lake View', 'Boating', 'BBQ', 'WiFi', 'Garden'],
         type: 'house',
         bedrooms: 3,
         bathrooms: 3,
         area: 2800,
+        maxGuests: 10,
         owner: {
             name: 'Suresh Reddy',
             image: 'https://ui-avatars.com/api/?name=Suresh+Reddy&background=FF9800&color=fff',
@@ -121,12 +136,15 @@ export const FARMHOUSES: Farmhouse[] = [
         ],
         basePrice: 20000,
         rating: 4.9,
+        baseraScore: 9.7,
+        verifiedDate: '30 Dec 2025',
         location: 'Jaipur, Rajasthan',
         amenities: ['Pool', 'Heritage', 'Breakfast', 'Garden', 'Event Space'],
         type: 'villa',
         bedrooms: 6,
         bathrooms: 6,
         area: 6000,
+        maxGuests: 20,
         isBoosted: true,
         owner: {
             name: 'Vikram Singh',
@@ -144,12 +162,15 @@ export const FARMHOUSES: Farmhouse[] = [
         ],
         basePrice: 5500,
         rating: 4.6,
+        baseraScore: 8.1,
+        verifiedDate: '20 Dec 2025',
         location: 'Nashik, Maharashtra',
         amenities: ['Orchard', 'Organic Food', 'Pets Allowed', 'Parking'],
         type: 'house',
         bedrooms: 2,
         bathrooms: 2,
         area: 1500,
+        maxGuests: 6,
         owner: {
             name: 'Meera Desai',
             image: 'https://ui-avatars.com/api/?name=Meera+Desai&background=E91E63&color=fff',

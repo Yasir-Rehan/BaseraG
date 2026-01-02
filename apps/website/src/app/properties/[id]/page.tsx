@@ -7,9 +7,10 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { FARMHOUSES } from "@/data/farmhouses";
 import { Button } from "@/components/ui/button";
-import { Star, MapPin, Users, Bath, Maximize, ShieldCheck, MessageCircle, Phone, CheckCircle2, Clock, X, ChevronDown } from "lucide-react";
+import { Star, MapPin, Users, Bath, Maximize, ShieldCheck, MessageCircle, Phone, CheckCircle2, Clock, X, ChevronDown, Heart, Share2, Calendar, Check } from "lucide-react";
 import PropertyCard from "@/components/PropertyCard";
 import { motion, AnimatePresence } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 // Mock user reviews data
 const USER_REVIEWS = [
@@ -39,6 +40,11 @@ const USER_REVIEWS = [
     },
 ];
 
+// Generate basera score
+const getBaseraScore = (rating: number) => {
+    return Math.min(10, Math.round(rating * 2) / 2).toFixed(1);
+};
+
 export default function PropertyDetailsPage() {
     const params = useParams();
     const id = params.id as string;
@@ -48,6 +54,7 @@ export default function PropertyDetailsPage() {
     const [guests, setGuests] = useState(1);
     const [showAllPhotos, setShowAllPhotos] = useState(false);
     const [showAllReviews, setShowAllReviews] = useState(false);
+    const [isFavorite, setIsFavorite] = useState(false);
 
     if (!farmhouse) {
         return notFound();
@@ -56,49 +63,92 @@ export default function PropertyDetailsPage() {
     const durationHours = parseInt(duration.split(" ")[0]);
     const totalPrice = (farmhouse.basePrice / 12) * durationHours;
     const similarProperties = FARMHOUSES.filter(f => f.id !== id).slice(0, 3);
+    const baseraScore = getBaseraScore(farmhouse.rating);
 
     return (
-        <main className="min-h-screen bg-neutral-50 font-inter">
+        <main className="min-h-screen bg-white font-inter">
             <Navbar />
 
-            {/* Image Gallery - Split Layout */}
-            <section className="pt-24 pb-8 container mx-auto px-6 lg:px-8">
-                <div className="flex gap-3 h-[450px] md:h-[500px] rounded-3xl overflow-hidden">
-                    {/* Left: Large Image (70%) */}
-                    <div className="w-full md:w-[70%] relative bg-neutral-200 group cursor-pointer" onClick={() => setShowAllPhotos(true)}>
-                        <img
-                            src={farmhouse.images[0]}
-                            alt={farmhouse.name}
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-
-                    {/* Right: Stacked Images (30%) with Hover Scroll */}
-                    <div className="hidden md:flex w-[30%] h-full relative overflow-hidden group/stack">
-                        <div
-                            className="flex flex-col w-full absolute inset-0 transition-transform duration-[800ms] ease-out group-hover/stack:-translate-y-[33%]"
-                            style={{ height: `${Math.max(2, farmhouse.images.length - 1) * 50}%` }}
-                        >
-                            {farmhouse.images.slice(1).map((img, idx) => (
-                                <div
-                                    key={idx}
-                                    className="w-full min-h-[50%] relative cursor-pointer group/img"
-                                    onClick={() => setShowAllPhotos(true)}
-                                >
-                                    <img src={img} alt={`Gallery ${idx + 2}`} className="w-full h-full object-cover transition-transform duration-500 group-hover/img:scale-105" />
-                                    {idx === 0 && farmhouse.images.length > 3 && (
-                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover/stack:opacity-100 transition-opacity">
-                                            <span className="text-white font-bold text-lg px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20">
-                                                +{farmhouse.images.length - 3} more
-                                            </span>
-                                        </div>
-                                    )}
+            {/* Hero Image Gallery */}
+            <section className="pt-20">
+                <div className="container mx-auto px-4 lg:px-8">
+                    {/* Title Bar */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex flex-wrap items-center justify-between gap-4 py-6"
+                    >
+                        <div>
+                            <h1 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-2">{farmhouse.name}</h1>
+                            <div className="flex items-center gap-4 text-sm text-neutral-600">
+                                <div className="flex items-center gap-1">
+                                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                                    <span className="font-bold text-neutral-900">{baseraScore}</span>
+                                    <span className="text-neutral-500">· 120 reviews</span>
                                 </div>
-                            ))}
+                                <div className="flex items-center gap-1">
+                                    <MapPin className="w-4 h-4 text-[#FF385C]" />
+                                    <span className="underline cursor-pointer hover:text-[#FF385C]">{farmhouse.location}</span>
+                                </div>
+                            </div>
                         </div>
-                        {/* Scroll Indicator */}
-                        <div className="absolute right-2 top-1/2 -translate-y-1/2 w-1 h-16 bg-white/30 rounded-full opacity-40 group-hover/stack:opacity-80 transition-opacity" />
+                        <div className="flex items-center gap-3">
+                            <button className="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-neutral-100 transition-colors">
+                                <Share2 className="w-4 h-4" />
+                                <span className="font-medium text-sm">Share</span>
+                            </button>
+                            <button
+                                onClick={() => setIsFavorite(!isFavorite)}
+                                className="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-neutral-100 transition-colors"
+                            >
+                                <Heart className={cn("w-4 h-4", isFavorite && "fill-[#FF385C] text-[#FF385C]")} />
+                                <span className="font-medium text-sm">Save</span>
+                            </button>
+                        </div>
+                    </motion.div>
+
+                    {/* Image Grid */}
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.98 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.1 }}
+                        className="grid grid-cols-4 grid-rows-2 gap-2 h-[400px] md:h-[480px] rounded-2xl overflow-hidden"
+                    >
+                        <div
+                            className="col-span-2 row-span-2 relative cursor-pointer group"
+                            onClick={() => setShowAllPhotos(true)}
+                        >
+                            <img src={farmhouse.images[0]} alt={farmhouse.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
+                        </div>
+                        {farmhouse.images.slice(1, 5).map((img, idx) => (
+                            <div
+                                key={idx}
+                                className="relative cursor-pointer group overflow-hidden"
+                                onClick={() => setShowAllPhotos(true)}
+                            >
+                                <img src={img} alt={`Gallery ${idx + 2}`} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
+                                {idx === 3 && farmhouse.images.length > 5 && (
+                                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                        <span className="text-white font-bold text-lg">+{farmhouse.images.length - 5} more</span>
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </motion.div>
+
+                    {/* Show All Photos Button */}
+                    <div className="flex justify-end -mt-12 mr-4 relative z-10">
+                        <button
+                            onClick={() => setShowAllPhotos(true)}
+                            className="bg-white px-4 py-2 rounded-lg shadow-md border border-neutral-200 font-medium text-sm hover:bg-neutral-50 transition-colors flex items-center gap-2"
+                        >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                            </svg>
+                            Show all photos
+                        </button>
                     </div>
                 </div>
             </section>
@@ -127,260 +177,254 @@ export default function PropertyDetailsPage() {
                 )}
             </AnimatePresence>
 
-            <div className="container mx-auto px-6 lg:px-8 pb-24">
-                <div className="grid lg:grid-cols-3 gap-12">
+            {/* Main Content */}
+            <div className="container mx-auto px-4 lg:px-8 py-8">
+                <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
 
-                    {/* Left Column: Details */}
-                    <div className="lg:col-span-2 space-y-10">
+                    {/* Left Column */}
+                    <div className="lg:col-span-2 space-y-8">
 
-                        {/* Header */}
-                        <div>
-                            <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
-                                <h1 className="text-3xl md:text-4xl font-bold text-neutral-900">{farmhouse.name}</h1>
-                                {farmhouse.isBoosted && (
-                                    <span className="bg-neutral-900 text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1">
-                                        <ShieldCheck className="w-3 h-3 text-primary" /> Premium Verified
-                                    </span>
-                                )}
+                        {/* Property Type & Stats */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.2 }}
+                            className="flex items-center justify-between pb-6 border-b border-neutral-200"
+                        >
+                            <div>
+                                <h2 className="text-xl font-semibold text-neutral-900 mb-1">
+                                    Entire {farmhouse.type} hosted by {farmhouse.owner.name}
+                                </h2>
+                                <p className="text-neutral-600">
+                                    {farmhouse.bedrooms} bedrooms · {farmhouse.bathrooms} bathrooms · {farmhouse.area} sqft
+                                </p>
                             </div>
-                            <div className="flex items-center gap-4 text-neutral-500 font-medium">
-                                <div className="flex items-center gap-1">
-                                    <MapPin className="w-4 h-4 text-primary" />
-                                    {farmhouse.location}
-                                </div>
-                                <div className="flex items-center gap-1">
-                                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                                    <span className="text-neutral-900 font-bold">{farmhouse.rating}</span> (120 Reviews)
-                                </div>
-                            </div>
-                        </div>
+                            <img
+                                src={farmhouse.owner.image}
+                                alt={farmhouse.owner.name}
+                                className="w-14 h-14 rounded-full border-2 border-white shadow-md"
+                            />
+                        </motion.div>
 
-                        {/* Stats */}
-                        <div className="bg-white rounded-2xl p-6 border border-neutral-100 shadow-sm flex flex-wrap gap-8 justify-around lg:justify-start">
-                            <div className="flex items-center gap-3">
-                                <div className="p-3 bg-neutral-50 rounded-xl"><Users className="w-6 h-6 text-primary" /></div>
+                        {/* Key Features */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.25 }}
+                            className="space-y-5"
+                        >
+                            <div className="flex gap-4">
+                                <div className="p-3 bg-neutral-100 rounded-xl">
+                                    <ShieldCheck className="w-6 h-6 text-[#FF385C]" />
+                                </div>
                                 <div>
-                                    <p className="text-sm text-neutral-500 font-bold">Bedrooms</p>
-                                    <p className="text-lg font-bold text-neutral-900">{farmhouse.bedrooms} Rooms</p>
+                                    <h3 className="font-semibold text-neutral-900">Basera Verified</h3>
+                                    <p className="text-sm text-neutral-600">This property has been inspected and verified by our team.</p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-3">
-                                <div className="p-3 bg-neutral-50 rounded-xl"><Bath className="w-6 h-6 text-primary" /></div>
+                            <div className="flex gap-4">
+                                <div className="p-3 bg-neutral-100 rounded-xl">
+                                    <Calendar className="w-6 h-6 text-[#FF385C]" />
+                                </div>
                                 <div>
-                                    <p className="text-sm text-neutral-500 font-bold">Bathrooms</p>
-                                    <p className="text-lg font-bold text-neutral-900">{farmhouse.bathrooms} Baths</p>
+                                    <h3 className="font-semibold text-neutral-900">Free cancellation</h3>
+                                    <p className="text-sm text-neutral-600">Cancel up to 24 hours before check-in for a full refund.</p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-3">
-                                <div className="p-3 bg-neutral-50 rounded-xl"><Maximize className="w-6 h-6 text-primary" /></div>
+                            <div className="flex gap-4">
+                                <div className="p-3 bg-neutral-100 rounded-xl">
+                                    <Check className="w-6 h-6 text-[#FF385C]" />
+                                </div>
                                 <div>
-                                    <p className="text-sm text-neutral-500 font-bold">Area</p>
-                                    <p className="text-lg font-bold text-neutral-900">{farmhouse.area} sqft</p>
+                                    <h3 className="font-semibold text-neutral-900">Self check-in</h3>
+                                    <p className="text-sm text-neutral-600">Check yourself in with the keypad.</p>
                                 </div>
                             </div>
-                        </div>
+                        </motion.div>
 
-                        {/* Host Info */}
-                        <div className="flex items-center justify-between bg-white p-6 rounded-2xl border border-neutral-100 shadow-sm">
-                            <div className="flex items-center gap-4">
-                                <img src={farmhouse.owner.image} alt={farmhouse.owner.name} className="w-16 h-16 rounded-full object-cover border-2 border-primary/10" />
-                                <div>
-                                    <h3 className="text-lg font-bold text-neutral-900">{farmhouse.owner.name}</h3>
-                                    <p className="text-primary font-medium text-sm">{farmhouse.owner.role}</p>
-                                </div>
-                            </div>
-                            <div className="flex gap-3">
-                                <Button variant="outline" size="icon" className="rounded-xl"><MessageCircle className="w-5 h-5" /></Button>
-                                <Button variant="outline" size="icon" className="rounded-xl"><Phone className="w-5 h-5" /></Button>
-                            </div>
-                        </div>
+                        <div className="h-px bg-neutral-200" />
 
                         {/* Description */}
-                        <div>
-                            <h2 className="text-2xl font-bold text-neutral-900 mb-4">About this stay</h2>
-                            <p className="text-neutral-600 leading-relaxed text-lg">{farmhouse.description}</p>
-                        </div>
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.3 }}
+                        >
+                            <h2 className="text-xl font-semibold text-neutral-900 mb-4">About this place</h2>
+                            <p className="text-neutral-600 leading-relaxed">{farmhouse.description}</p>
+                        </motion.div>
 
                         <div className="h-px bg-neutral-200" />
 
                         {/* Amenities */}
-                        <div>
-                            <h2 className="text-2xl font-bold text-neutral-900 mb-6">Home Facilities</h2>
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.35 }}
+                        >
+                            <h2 className="text-xl font-semibold text-neutral-900 mb-6">What this place offers</h2>
+                            <div className="grid grid-cols-2 gap-4">
                                 {farmhouse.amenities.map(amenity => (
-                                    <div key={amenity} className="flex items-center gap-3 p-4 bg-neutral-50 rounded-2xl hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-neutral-100">
-                                        <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                                        <span className="font-bold text-neutral-900">{amenity}</span>
+                                    <div key={amenity} className="flex items-center gap-3 py-3">
+                                        <CheckCircle2 className="w-5 h-5 text-neutral-600" />
+                                        <span className="text-neutral-700">{amenity}</span>
                                     </div>
                                 ))}
                             </div>
-                        </div>
+                        </motion.div>
 
-                        {/* Property Policies */}
-                        <div>
-                            <h2 className="text-2xl font-bold text-neutral-900 mb-6">Property Policies</h2>
-                            <div className="grid md:grid-cols-2 gap-6 bg-white p-6 rounded-3xl border border-neutral-100 shadow-sm">
-                                <div className="space-y-4">
-                                    <div className="flex items-center gap-3">
-                                        <Clock className="w-5 h-5 text-neutral-400" />
-                                        <span className="text-neutral-600">Check-in: <span className="text-neutral-900 font-bold">02:00 PM</span></span>
-                                    </div>
-                                    <div className="flex items-center gap-3">
-                                        <Clock className="w-5 h-5 text-neutral-400" />
-                                        <span className="text-neutral-600">Check-out: <span className="text-neutral-900 font-bold">11:00 AM</span></span>
-                                    </div>
-                                    <div className="flex items-center gap-3">
-                                        <Users className="w-5 h-5 text-neutral-400" />
-                                        <span className="text-neutral-600">Max Guests: <span className="text-neutral-900 font-bold">15</span></span>
-                                    </div>
-                                </div>
-                                <div className="space-y-4">
-                                    <div className="flex items-center gap-3">
-                                        <ShieldCheck className="w-5 h-5 text-neutral-400" />
-                                        <span className="text-neutral-600">Security Deposit Required</span>
-                                    </div>
-                                    <div className="flex items-center gap-3">
-                                        <CheckCircle2 className="w-5 h-5 text-neutral-400" />
-                                        <span className="text-neutral-600">Govt ID Required</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <div className="h-px bg-neutral-200" />
 
                         {/* Reviews Section */}
-                        <div>
-                            <h2 className="text-2xl font-bold text-neutral-900 mb-6">Guest Reviews</h2>
-
-                            {/* Rating Summary */}
-                            <div className="bg-white rounded-3xl p-6 border border-neutral-100 shadow-sm mb-6">
-                                <div className="flex items-center gap-4 mb-4">
-                                    <div className="flex items-center gap-2">
-                                        <Star className="w-8 h-8 fill-yellow-400 text-yellow-400" />
-                                        <span className="text-4xl font-black text-neutral-900">{farmhouse.rating}</span>
-                                    </div>
-                                    <div>
-                                        <div className="font-bold text-neutral-900">Guest Favourite</div>
-                                        <div className="text-sm text-neutral-500">Based on 120 reviews</div>
-                                    </div>
-                                </div>
-                                <div className="flex flex-wrap gap-2">
-                                    {["Great hospitality", "Clean", "Quiet area", "Great communication", "Well equipped"].map(badge => (
-                                        <span key={badge} className="px-3 py-1 bg-neutral-100 rounded-full text-sm font-medium text-neutral-700">
-                                            {badge}
-                                        </span>
-                                    ))}
-                                </div>
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.4 }}
+                        >
+                            <div className="flex items-center gap-2 mb-6">
+                                <Star className="w-5 h-5 fill-neutral-900 text-neutral-900" />
+                                <span className="text-xl font-semibold">{baseraScore}</span>
+                                <span className="text-neutral-600">· 120 reviews</span>
                             </div>
 
-                            {/* User Reviews */}
-                            <div className="space-y-4">
-                                {USER_REVIEWS.slice(0, showAllReviews ? USER_REVIEWS.length : 2).map((review, idx) => (
-                                    <motion.div
-                                        key={review.id}
-                                        initial={{ opacity: 0, y: 20 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        transition={{ delay: idx * 0.1 }}
-                                        className="bg-white rounded-2xl p-5 border border-neutral-100 shadow-sm"
-                                    >
-                                        <div className="flex items-start gap-4 mb-3">
-                                            <img src={review.avatar} alt={review.name} className="w-12 h-12 rounded-full" />
-                                            <div className="flex-1">
-                                                <div className="flex items-center justify-between">
-                                                    <h4 className="font-bold text-neutral-900">{review.name}</h4>
-                                                    <div className="flex items-center gap-1">
-                                                        {[...Array(review.rating)].map((_, i) => (
-                                                            <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                                                        ))}
-                                                    </div>
-                                                </div>
+                            <div className="space-y-6">
+                                {USER_REVIEWS.slice(0, showAllReviews ? USER_REVIEWS.length : 2).map((review) => (
+                                    <div key={review.id} className="border-b border-neutral-100 pb-6 last:border-0">
+                                        <div className="flex items-center gap-3 mb-3">
+                                            <img src={review.avatar} alt={review.name} className="w-10 h-10 rounded-full" />
+                                            <div>
+                                                <h4 className="font-semibold text-neutral-900">{review.name}</h4>
                                                 <p className="text-sm text-neutral-500">{review.date}</p>
                                             </div>
                                         </div>
                                         <p className="text-neutral-600 leading-relaxed">{review.comment}</p>
-                                    </motion.div>
+                                    </div>
                                 ))}
                             </div>
 
-                            {/* Show More Button */}
                             {USER_REVIEWS.length > 2 && (
                                 <button
                                     onClick={() => setShowAllReviews(!showAllReviews)}
-                                    className="mt-4 w-full py-3 border border-neutral-200 rounded-xl font-bold text-neutral-700 hover:bg-neutral-50 transition-colors flex items-center justify-center gap-2"
+                                    className="mt-4 px-6 py-3 border border-neutral-900 rounded-lg font-semibold text-neutral-900 hover:bg-neutral-50 transition-colors"
                                 >
-                                    {showAllReviews ? 'Show Less' : `Show More Reviews`}
-                                    <ChevronDown className={`w-4 h-4 transition-transform ${showAllReviews ? 'rotate-180' : ''}`} />
+                                    {showAllReviews ? 'Show less' : `Show all ${USER_REVIEWS.length} reviews`}
                                 </button>
                             )}
-                        </div>
+                        </motion.div>
 
-                        {/* Map Section */}
-                        <div>
-                            <h2 className="text-2xl font-bold text-neutral-900 mb-6">Location</h2>
-                            <div className="bg-white rounded-3xl overflow-hidden border border-neutral-100 shadow-sm">
-                                <div className="aspect-video bg-neutral-200 relative">
+                        <div className="h-px bg-neutral-200" />
+
+                        {/* Location */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.45 }}
+                        >
+                            <h2 className="text-xl font-semibold text-neutral-900 mb-4">Where you'll be</h2>
+                            <div className="rounded-2xl overflow-hidden border border-neutral-200">
+                                <div className="aspect-[16/9] bg-neutral-200">
                                     <iframe
                                         src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8&q=${encodeURIComponent(farmhouse.location)}&zoom=12`}
                                         className="w-full h-full border-0"
                                         allowFullScreen
                                         loading="lazy"
-                                        referrerPolicy="no-referrer-when-downgrade"
                                     />
                                 </div>
-                                <div className="p-4">
-                                    <div className="flex items-center gap-2 text-neutral-700">
-                                        <MapPin className="w-5 h-5 text-primary" />
-                                        <span className="font-medium">{farmhouse.location}</span>
-                                    </div>
-                                </div>
                             </div>
-                        </div>
+                            <p className="mt-4 font-semibold text-neutral-900">{farmhouse.location}</p>
+                        </motion.div>
 
                         <div className="h-px bg-neutral-200" />
 
-                        {/* Similar Properties */}
-                        <div>
-                            <h2 className="text-2xl font-bold text-neutral-900 mb-6">You may also like</h2>
-                            <div className="grid md:grid-cols-2 gap-6">
-                                {similarProperties.map((prop, idx) => (
-                                    <PropertyCard key={prop.id} farmhouse={prop} index={idx} />
-                                ))}
+                        {/* Host Section */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.5 }}
+                            className="flex items-start gap-6"
+                        >
+                            <img
+                                src={farmhouse.owner.image}
+                                alt={farmhouse.owner.name}
+                                className="w-16 h-16 rounded-full"
+                            />
+                            <div className="flex-1">
+                                <h2 className="text-xl font-semibold text-neutral-900 mb-1">Hosted by {farmhouse.owner.name}</h2>
+                                <p className="text-neutral-600 mb-4">{farmhouse.owner.role}</p>
+                                <div className="flex gap-3">
+                                    <Button variant="outline" className="rounded-lg gap-2">
+                                        <MessageCircle className="w-4 h-4" />
+                                        Message Host
+                                    </Button>
+                                </div>
                             </div>
-                        </div>
+                        </motion.div>
 
                     </div>
 
-                    {/* Right Column: Booking Widget */}
-                    <div className="relative">
-                        <div className="sticky top-28 bg-white rounded-3xl p-6 lg:p-8 shadow-xl border border-neutral-100">
-                            <div className="flex justify-between items-end mb-6">
-                                <div>
-                                    <span className="text-3xl font-bold text-neutral-900">₹{totalPrice.toLocaleString()}</span>
-                                    <span className="text-neutral-500 font-medium"> / {durationHours} hours</span>
+                    {/* Right Column - Booking Widget */}
+                    <div className="lg:col-span-1">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.3 }}
+                            className="sticky top-24"
+                        >
+                            <div className="bg-white rounded-2xl p-6 shadow-xl border border-neutral-200">
+                                {/* Price Header */}
+                                <div className="flex items-baseline gap-1 mb-6">
+                                    <span className="text-2xl font-bold text-neutral-900">₹{totalPrice.toLocaleString()}</span>
+                                    <span className="text-neutral-600">/ {durationHours} hours</span>
                                 </div>
-                                <div className="text-sm font-bold text-green-600 bg-green-50 px-3 py-1 rounded-full">
-                                    Available
-                                </div>
-                            </div>
 
-                            <div className="space-y-6">
-                                <div className="space-y-2">
-                                    <label className="text-xs font-bold text-neutral-500 uppercase tracking-wider">Check-in</label>
-                                    <div className="w-full h-12 rounded-xl border border-neutral-200 flex items-center px-4 font-bold text-neutral-900 cursor-pointer hover:border-primary transition-colors">
-                                        Dec 24, 2025
+                                {/* Date/Guests Grid */}
+                                <div className="border border-neutral-300 rounded-xl overflow-hidden mb-4">
+                                    <div className="grid grid-cols-2 border-b border-neutral-300">
+                                        <div className="p-3 border-r border-neutral-300">
+                                            <label className="text-[10px] font-bold uppercase text-neutral-600">Check-in</label>
+                                            <p className="font-semibold text-neutral-900">Dec 24, 2025</p>
+                                        </div>
+                                        <div className="p-3">
+                                            <label className="text-[10px] font-bold uppercase text-neutral-600">Check-out</label>
+                                            <p className="font-semibold text-neutral-900">Dec 25, 2025</p>
+                                        </div>
+                                    </div>
+                                    <div className="p-3 flex items-center justify-between">
+                                        <div>
+                                            <label className="text-[10px] font-bold uppercase text-neutral-600">Guests</label>
+                                            <p className="font-semibold text-neutral-900">{guests} guest{guests > 1 ? 's' : ''}</p>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <button
+                                                onClick={() => setGuests(Math.max(1, guests - 1))}
+                                                className="w-8 h-8 rounded-full border border-neutral-300 flex items-center justify-center font-bold hover:border-neutral-900 transition-colors"
+                                            >
+                                                -
+                                            </button>
+                                            <button
+                                                onClick={() => setGuests(guests + 1)}
+                                                className="w-8 h-8 rounded-full border border-neutral-300 flex items-center justify-center font-bold hover:border-neutral-900 transition-colors"
+                                            >
+                                                +
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div className="space-y-3">
-                                    <label className="text-xs font-bold text-neutral-500 uppercase tracking-wider">Duration</label>
-                                    <div className="grid grid-cols-2 gap-3">
+                                {/* Duration Selector */}
+                                <div className="mb-4">
+                                    <label className="text-[10px] font-bold uppercase text-neutral-600 block mb-2">Duration</label>
+                                    <div className="grid grid-cols-2 gap-2">
                                         {["12 Hours", "24 Hours", "36 Hours", "48 Hours"].map(opt => (
                                             <button
                                                 key={opt}
                                                 onClick={() => setDuration(opt)}
-                                                className={`py-3 rounded-xl text-sm font-bold transition-all ${duration === opt
-                                                    ? "bg-primary text-white shadow-lg"
-                                                    : "bg-neutral-50 text-neutral-600 hover:bg-neutral-100"
-                                                    }`}
+                                                className={cn(
+                                                    "py-3 rounded-lg text-sm font-semibold transition-all",
+                                                    duration === opt
+                                                        ? "bg-neutral-900 text-white"
+                                                        : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+                                                )}
                                             >
                                                 {opt}
                                             </button>
@@ -388,36 +432,74 @@ export default function PropertyDetailsPage() {
                                     </div>
                                 </div>
 
-                                <div className="space-y-3">
-                                    <label className="text-xs font-bold text-neutral-500 uppercase tracking-wider">Guests</label>
-                                    <div className="flex items-center justify-between bg-neutral-50 rounded-xl p-2 px-4">
-                                        <button onClick={() => setGuests(Math.max(1, guests - 1))} className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center font-bold text-xl hover:text-primary">-</button>
-                                        <span className="font-bold text-neutral-900">{guests} Guests</span>
-                                        <button onClick={() => setGuests(guests + 1)} className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center font-bold text-xl hover:text-primary">+</button>
-                                    </div>
-                                </div>
+                                {/* Book Now Button - PROMINENT */}
+                                <Button
+                                    size="lg"
+                                    className="w-full h-14 bg-gradient-to-r from-[#FF385C] to-[#E31C5F] hover:from-[#E31C5F] hover:to-[#FF385C] text-white rounded-xl text-lg font-bold shadow-lg shadow-red-200 transition-all"
+                                >
+                                    Book Now
+                                </Button>
 
-                                <div className="space-y-2 pt-4 border-t border-neutral-100 text-sm">
-                                    <div className="flex justify-between text-neutral-600">
-                                        <span>Base Price</span>
-                                        <span>₹{farmhouse.basePrice.toLocaleString()}</span>
+                                <p className="text-center text-sm text-neutral-500 mt-3">You won't be charged yet</p>
+
+                                {/* Price Breakdown */}
+                                <div className="space-y-3 pt-5 mt-5 border-t border-neutral-200">
+                                    <div className="flex justify-between text-neutral-700">
+                                        <span className="underline cursor-pointer">₹{farmhouse.basePrice.toLocaleString()} × {durationHours / 12} slot{durationHours > 12 ? 's' : ''}</span>
+                                        <span>₹{totalPrice.toLocaleString()}</span>
                                     </div>
-                                    <div className="flex justify-between text-neutral-600">
-                                        <span>Service Fee</span>
+                                    <div className="flex justify-between text-neutral-700">
+                                        <span className="underline cursor-pointer">Service fee</span>
                                         <span>₹500</span>
                                     </div>
-                                    <div className="flex justify-between font-bold text-lg text-neutral-900 pt-2">
+                                    <div className="flex justify-between font-bold text-neutral-900 pt-3 border-t border-neutral-200">
                                         <span>Total</span>
                                         <span>₹{(totalPrice + 500).toLocaleString()}</span>
                                     </div>
                                 </div>
-
-                                <Button size="lg" className="w-full h-14 bg-primary hover:bg-primary/90 text-white rounded-xl text-lg font-bold shadow-lg shadow-primary/25">
-                                    Book Now
-                                </Button>
                             </div>
+
+                            {/* Report Link */}
+                            <div className="mt-4 text-center">
+                                <button className="text-sm text-neutral-600 underline hover:text-neutral-900">
+                                    Report this listing
+                                </button>
+                            </div>
+                        </motion.div>
+                    </div>
+
+                </div>
+            </div>
+
+            {/* Similar Properties */}
+            <section className="bg-neutral-50 py-16">
+                <div className="container mx-auto px-4 lg:px-8">
+                    <h2 className="text-2xl font-bold text-neutral-900 mb-8">You might also like</h2>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {similarProperties.map((prop, idx) => (
+                            <PropertyCard key={prop.id} farmhouse={prop} index={idx} />
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* Mobile Sticky Booking Bar */}
+            <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-neutral-200 p-4 lg:hidden z-40">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <div className="flex items-baseline gap-1">
+                            <span className="text-lg font-bold">₹{totalPrice.toLocaleString()}</span>
+                            <span className="text-neutral-600 text-sm">/ {durationHours}h</span>
+                        </div>
+                        <div className="flex items-center gap-1 text-sm text-neutral-600">
+                            <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
+                            <span className="font-semibold text-neutral-900">{baseraScore}</span>
+                            <span>· 120 reviews</span>
                         </div>
                     </div>
+                    <Button className="bg-gradient-to-r from-[#FF385C] to-[#E31C5F] text-white rounded-lg px-8 h-12 font-bold shadow-lg">
+                        Reserve
+                    </Button>
                 </div>
             </div>
 

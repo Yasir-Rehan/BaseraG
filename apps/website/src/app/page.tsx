@@ -13,7 +13,7 @@ export default function Home() {
     <main className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <Navbar />
       <Hero />
-      <ListingGrid />
+      {/* <ListingGrid /> Removed as per user request */}
       <SolutionSection />
       <TrustSection />
       <PersonaSection />

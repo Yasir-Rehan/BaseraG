@@ -80,17 +80,19 @@ export const FeaturedSlider: React.FC<FeaturedSliderProps> = ({ properties }) =>
 
 const styles = StyleSheet.create({
     container: {
-        marginBottom: 24, // Increased spacing
-        backgroundColor: '#F0F2F5', // Greyish background for the section
+        marginBottom: 24,
+        backgroundColor: '#F5F5F5',
+        borderTopWidth: 1,
+        borderBottomWidth: 1,
+        borderColor: '#E5E5E5',
         paddingVertical: 20,
     },
     heading: {
-        ...Typography.get(16, 'bold'),
+        ...Typography.get(14, '600'),
         color: '#333',
         paddingHorizontal: 20,
         marginBottom: 16,
         letterSpacing: 0.5,
-        textTransform: 'uppercase',
     },
     listContent: {
         paddingHorizontal: 20,
@@ -154,7 +156,7 @@ const styles = StyleSheet.create({
     },
     price: {
         ...Typography.get(16, 'bold'),
-        color: '#FF385C',
+        color: '#16A34A',
     },
     unit: {
         ...Typography.get(12),

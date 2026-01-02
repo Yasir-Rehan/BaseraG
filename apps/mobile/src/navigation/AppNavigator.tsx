@@ -13,8 +13,10 @@ import { EditProfileScreen } from '../screens/EditProfileScreen';
 import { MyBookingsScreen } from '../screens/MyBookingsScreen';
 import { SavedPropertiesScreen } from '../screens/SavedPropertiesScreen';
 import { PrivacySecurityScreen } from '../screens/PrivacySecurityScreen';
+import { LoginScreen } from '../screens/LoginScreen';
 
 export type RootStackParamList = {
+    Login: undefined;
     Main: undefined;
     Details: { farmhouse: Farmhouse };
     BookVisit: { farmhouse: Farmhouse };
@@ -50,7 +52,13 @@ export const AppNavigator = () => {
                     animation: 'slide_from_right', // Native stack animation
                     presentation: 'card',
                 }}
+                initialRouteName="Login"
             >
+                <Stack.Screen
+                    name="Login"
+                    component={LoginScreen}
+                    options={{ headerShown: false }}
+                />
                 <Stack.Screen
                     name="Main"
                     component={BottomTabNavigator}

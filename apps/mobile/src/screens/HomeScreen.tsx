@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TextInput, ScrollView, TouchableOpacity, StatusBar } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TextInput, ScrollView, TouchableOpacity, Image, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -7,17 +7,25 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { FARMHOUSES, Farmhouse } from '../types/farmhouse';
 import { PropertyCard } from '../components/PropertyCard';
-import { CategoryPill } from '../components/CategoryPill';
+import { QuickCategoryPill } from '../components/QuickCategoryPill';
 import { FilterModal } from '../components/FilterModal';
 import { Typography } from '../constants/typography';
+import { Colors } from '../constants/colors';
 import { FeaturedSlider } from '../components/FeaturedSlider';
+import { PromoBanner } from '../components/PromoBanner';
 
 type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Main'>;
 
+const { width } = Dimensions.get('window');
+
+// Enhanced categories with icons
 const CATEGORIES = [
-    { id: 'all', label: 'All', icon: null },
-    { id: 'classic', label: 'Classic', icon: null },
-    { id: 'premium', label: 'Premium', icon: null },
+    { id: 'all', label: 'All', icon: 'apps' },
+    { id: 'verified', label: 'Verified', icon: 'shield-checkmark' },
+    { id: 'pool', label: 'Pool', icon: 'water' },
+    { id: 'garden', label: 'Garden', icon: 'leaf' },
+    { id: 'party', label: 'Party', icon: 'musical-notes' },
+    { id: 'pet', label: 'Pet Friendly', icon: 'paw' },
 ];
 
 export const HomeScreen = () => {
@@ -30,10 +38,18 @@ export const HomeScreen = () => {
     const filteredProperties = FARMHOUSES.filter(item => {
         // Category Filter
         let matchesCategory = true;
-        if (selectedCategory === 'classic') {
-            matchesCategory = item.basePrice <= 19999;
-        } else if (selectedCategory === 'premium') {
-            matchesCategory = item.basePrice > 19999;
+        if (selectedCategory === 'verified') {
+            matchesCategory = item.rating >= 4.5; // Verified = high rating
+        } else if (selectedCategory === 'pool') {
+            matchesCategory = item.amenities.some(a => a.toLowerCase().includes('pool'));
+        } else if (selectedCategory === 'garden') {
+            matchesCategory = item.amenities.some(a => a.toLowerCase().includes('garden'));
+        } else if (selectedCategory === 'party') {
+            matchesCategory = item.amenities.some(a =>
+                a.toLowerCase().includes('music') || a.toLowerCase().includes('party')
+            );
+        } else if (selectedCategory === 'pet') {
+            matchesCategory = item.amenities.some(a => a.toLowerCase().includes('pet'));
         }
 
         // Search Filter
@@ -43,11 +59,9 @@ export const HomeScreen = () => {
         // Advanced Filters
         let matchesFilters = true;
         if (activeFilters) {
-            // Location
             if (activeFilters.location && !item.location.toLowerCase().includes(activeFilters.location.toLowerCase())) {
                 matchesFilters = false;
             }
-            // Bedrooms/BHK
             if (activeFilters.bhk && activeFilters.bhk.length > 0) {
                 const bhkMatch = activeFilters.bhk.some((bhk: string) => {
                     const bedrooms = parseInt(bhk.split(' ')[0]);
@@ -55,12 +69,10 @@ export const HomeScreen = () => {
                 });
                 if (!bhkMatch) matchesFilters = false;
             }
-            // Budget
             if (activeFilters.budget) {
                 if (activeFilters.budget.min && item.basePrice < parseInt(activeFilters.budget.min)) matchesFilters = false;
                 if (activeFilters.budget.max && item.basePrice > parseInt(activeFilters.budget.max)) matchesFilters = false;
             }
-            // Amenities
             if (activeFilters.amenities && activeFilters.amenities.length > 0) {
                 const hasAllAmenities = activeFilters.amenities.every((amenity: string) => item.amenities.includes(amenity));
                 if (!hasAllAmenities) matchesFilters = false;
@@ -71,66 +83,71 @@ export const HomeScreen = () => {
     });
 
     const renderItem = ({ item }: { item: Farmhouse }) => (
-        <PropertyCard
-            farmhouse={item}
-        />
+        <PropertyCard farmhouse={item} />
     );
 
     const ListHeader = () => (
         <View>
-            <View style={styles.searchContainer}>
-                <View style={styles.searchBar}>
-                    <Ionicons name="search" size={20} color="#666" style={styles.searchIcon} />
-                    <TextInput
-                        style={styles.searchInput}
-                        placeholder="Search properties..."
-                        value={searchQuery}
-                        onChangeText={setSearchQuery}
-                        placeholderTextColor="#999"
-                    />
-                </View>
-                <TouchableOpacity style={styles.filterButton} onPress={() => setIsFilterVisible(true)}>
-                    <Ionicons name="options-outline" size={24} color="#333" />
-                </TouchableOpacity>
-            </View>
+            {/* Promo Banner Carousel */}
+            <PromoBanner />
 
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoriesList}>
-                {CATEGORIES.map((cat) => (
-                    <CategoryPill
-                        key={cat.id}
-                        label={cat.label}
-                        // iconName={cat.icon as any}
-                        isSelected={selectedCategory === cat.id}
-                        onPress={() => setSelectedCategory(cat.id)}
-                    />
-                ))}
-            </ScrollView>
-
+            {/* Featured Properties */}
             <FeaturedSlider properties={FARMHOUSES} />
+
+            {/* All Properties Header */}
+            <View style={styles.allPropertiesHeader}>
+                <Text style={styles.sectionTitle}>All Properties</Text>
+            </View>
         </View>
     );
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={styles.container} edges={['top']}>
+            {/* Header */}
             <View style={styles.header}>
-                <View style={styles.locationContainer}>
-                    <View style={styles.userIconContainer}>
-                        <Ionicons name="person" size={20} color="#999" />
-                    </View>
-                    <View style={styles.locationTextContainer}>
-                        <Text style={styles.locationLabel}>Current Location</Text>
-                        <View style={styles.locationRow}>
-                            <Text style={styles.locationValue}>Hyderabad, India</Text>
-                            <Ionicons name="chevron-down" size={16} color="#333" />
-                        </View>
+                {/* Logo & Location */}
+                <View style={styles.headerLeft}>
+                    <Image
+                        source={require('../../assets/icon.png')}
+                        style={styles.logo}
+                        resizeMode="contain"
+                    />
+                    <View style={styles.locationContainer}>
+                        <Text style={styles.locationLabel}>Hyderabad</Text>
+                        <Ionicons name="chevron-down" size={14} color={Colors.textSecondary} />
                     </View>
                 </View>
-                <TouchableOpacity style={styles.notificationButton}>
-                    <Ionicons name="notifications-outline" size={24} color="#333" />
-                    <View style={styles.notificationBadge} />
+
+                {/* Right Actions */}
+                <View style={styles.headerRight}>
+                    <TouchableOpacity style={styles.headerButton}>
+                        <Ionicons name="notifications-outline" size={22} color={Colors.text} />
+                        <View style={styles.notificationBadge} />
+                    </TouchableOpacity>
+                </View>
+            </View>
+
+            {/* Search Bar */}
+            <View style={styles.searchContainer}>
+                <View style={styles.searchBar}>
+                    <Ionicons name="search" size={20} color={Colors.textMuted} style={styles.searchIcon} />
+                    <TextInput
+                        style={styles.searchInput}
+                        placeholder="Search farmhouses..."
+                        value={searchQuery}
+                        onChangeText={setSearchQuery}
+                        placeholderTextColor={Colors.textMuted}
+                    />
+                    <TouchableOpacity style={styles.voiceButton}>
+                        <Ionicons name="mic-outline" size={20} color={Colors.primary} />
+                    </TouchableOpacity>
+                </View>
+                <TouchableOpacity style={styles.filterButton} onPress={() => setIsFilterVisible(true)}>
+                    <Ionicons name="options-outline" size={22} color={Colors.text} />
                 </TouchableOpacity>
             </View>
 
+            {/* Main Content */}
             <FlatList
                 data={filteredProperties}
                 renderItem={renderItem}
@@ -152,57 +169,44 @@ export const HomeScreen = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#f8f9fa',
+        backgroundColor: Colors.background,
     },
+    // Header
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
         paddingHorizontal: 20,
-        paddingVertical: 16,
-        backgroundColor: '#f8f9fa',
-        zIndex: 10,
+        paddingVertical: 12,
+        backgroundColor: Colors.surface,
+    },
+    headerLeft: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    logo: {
+        width: 36,
+        height: 36,
+        marginRight: 10,
     },
     locationContainer: {
         flexDirection: 'row',
         alignItems: 'center',
     },
-    userIconContainer: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: '#E0E0E0',
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginRight: 12,
-        borderWidth: 1,
-        borderColor: '#f0f0f0',
-    },
-    locationTextContainer: {
-        justifyContent: 'center',
-    },
     locationLabel: {
-        ...Typography.get(12, '400'),
-        color: '#666',
-        marginBottom: 2,
+        ...Typography.get(16, '600'),
+        color: Colors.text,
+        marginRight: 4,
     },
-    locationRow: {
+    headerRight: {
         flexDirection: 'row',
         alignItems: 'center',
     },
-    locationValue: {
-        ...Typography.get(14, '600'),
-        color: '#333',
-    },
-    notificationButton: {
-        padding: 8,
-        backgroundColor: '#fff',
+    headerButton: {
+        padding: 10,
+        backgroundColor: Colors.surfaceElevated,
         borderRadius: 20,
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.1,
-        shadowRadius: 2,
+        position: 'relative',
     },
     notificationBadge: {
         position: 'absolute',
@@ -211,30 +215,27 @@ const styles = StyleSheet.create({
         width: 8,
         height: 8,
         borderRadius: 4,
-        backgroundColor: '#FF385C',
+        backgroundColor: Colors.primary,
     },
+    // Search
     searchContainer: {
         flexDirection: 'row',
         paddingHorizontal: 20,
-        marginBottom: 20,
+        paddingVertical: 12,
         alignItems: 'center',
+        backgroundColor: Colors.surface,
     },
     searchBar: {
         flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#fff',
+        backgroundColor: Colors.surfaceElevated,
         borderRadius: 12,
-        paddingHorizontal: 16,
-        height: 50,
+        paddingHorizontal: 14,
+        height: 48,
         marginRight: 12,
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.1,
-        shadowRadius: 2,
         borderWidth: 1,
-        borderColor: '#f0f0f0',
+        borderColor: Colors.border,
     },
     searchIcon: {
         marginRight: 10,
@@ -242,28 +243,41 @@ const styles = StyleSheet.create({
     searchInput: {
         flex: 1,
         ...Typography.get(15, '400'),
-        color: '#333',
+        color: Colors.text,
+    },
+    voiceButton: {
+        padding: 6,
     },
     filterButton: {
-        width: 50,
-        height: 50,
-        backgroundColor: '#fff',
+        width: 48,
+        height: 48,
+        backgroundColor: Colors.surfaceElevated,
         borderRadius: 12,
         justifyContent: 'center',
         alignItems: 'center',
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.1,
-        shadowRadius: 2,
         borderWidth: 1,
-        borderColor: '#f0f0f0',
+        borderColor: Colors.border,
     },
+    // Categories
     categoriesList: {
         paddingHorizontal: 20,
-        paddingBottom: 20, // Increased bottom padding for separation
+        paddingBottom: 20,
     },
+    // All Properties Header
+    allPropertiesHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 20,
+        marginBottom: 16,
+    },
+    sectionTitle: {
+        ...Typography.get(16, '600'),
+        color: Colors.text,
+    },
+    // List
     listContent: {
         paddingBottom: 20,
     },
 });
+
+export default HomeScreen;

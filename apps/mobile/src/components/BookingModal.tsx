@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity, Linking, ScrollView, Animated, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Modal, TouchableOpacity, Linking, ScrollView, Animated, Dimensions, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Farmhouse } from '../types/farmhouse';
 import { Typography } from '../constants/typography';
@@ -13,7 +13,18 @@ interface BookingModalProps {
     initialDuration?: number;
     mode?: 'guest' | 'host';
     onBlockDate?: (date: Date, time: string, duration: number) => void;
+    onSubmitEnquiry?: (enquiry: EnquiryData) => void;
     initialDate?: Date;
+}
+
+export interface EnquiryData {
+    propertyId: string;
+    propertyName: string;
+    checkInDate: Date;
+    checkInTime: string;
+    duration: number;
+    numberOfGuests: number;
+    estimatedAmount: number;
 }
 
 const TIME_OPTIONS = Array.from({ length: 24 }, (_, i) => {
@@ -22,6 +33,7 @@ const TIME_OPTIONS = Array.from({ length: 24 }, (_, i) => {
 });
 
 const DURATION_OPTIONS = ["12 Hours", "24 Hours", "36 Hours", "48 Hours"];
+const GUEST_OPTIONS = Array.from({ length: 20 }, (_, i) => `${i + 1} Guest${i > 0 ? 's' : ''}`);
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -32,12 +44,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     initialDuration = 12,
     mode = 'guest',
     onBlockDate,
+    onSubmitEnquiry,
     initialDate = new Date()
 }) => {
-    const [step, setStep] = useState<'config' | 'invoice'>('config');
+    const [step, setStep] = useState<'config' | 'summary'>('config');
     const [selectedDate, setSelectedDate] = useState(initialDate);
     const [selectedTime, setSelectedTime] = useState("12:00");
     const [durationString, setDurationString] = useState(`${initialDuration} Hours`);
+    const [numberOfGuests, setNumberOfGuests] = useState(2);
 
     // Animations
     const backdropOpacity = useRef(new Animated.Value(0)).current;
@@ -47,7 +61,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         if (visible) {
             setStep('config');
             setSelectedDate(initialDate);
-            setDurationString(`${initialDuration} Hours`); // Sync prop to state
+            setDurationString(`${initialDuration} Hours`);
+            setNumberOfGuests(2);
             Animated.parallel([
                 Animated.timing(backdropOpacity, {
                     toValue: 1,
@@ -78,7 +93,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     }, [visible]);
 
     const handleClose = () => {
-        // Animate out then call onClose
         Animated.parallel([
             Animated.timing(backdropOpacity, {
                 toValue: 0,
@@ -104,18 +118,33 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         return new Date(d.getTime() + duration * 60 * 60 * 1000);
     }, [selectedDate, selectedTime, duration]);
 
-    // Pricing
+    // Pricing (for display only - no payment in guest mode now)
     const baseRate = farmhouse.basePrice / 12;
     const stayCost = baseRate * duration;
-    const totalAmount = stayCost; // Removed GST as requested
-    const advanceAmount = totalAmount * 0.50;
+    const totalAmount = stayCost;
 
     const handleAction = () => {
         if (mode === 'guest') {
-            const upiUrl = `upi://pay?pa=example@upi&pn=Basera&am=${advanceAmount.toFixed(2)}&tn=Booking for ${farmhouse.name}`;
-            Linking.openURL(upiUrl).catch(err => {
-                alert("Could not open UPI app. This is a demo.");
-            });
+            // Submit enquiry instead of payment
+            const enquiryData: EnquiryData = {
+                propertyId: farmhouse.id,
+                propertyName: farmhouse.name,
+                checkInDate: selectedDate,
+                checkInTime: selectedTime,
+                duration: duration,
+                numberOfGuests: numberOfGuests,
+                estimatedAmount: totalAmount,
+            };
+
+            if (onSubmitEnquiry) {
+                onSubmitEnquiry(enquiryData);
+            }
+
+            Alert.alert(
+                "Enquiry Submitted!",
+                "Your enquiry has been sent to the host. You'll be notified once they respond.",
+                [{ text: "OK", onPress: handleClose }]
+            );
         } else {
             if (onBlockDate) {
                 onBlockDate(selectedDate, selectedTime, duration);
@@ -191,6 +220,19 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     ))}
                 </View>
 
+                {/* Number of Guests - Dropdown with property limit */}
+                {mode === 'guest' && (
+                    <>
+                        <Text style={styles.sectionLabel}>Number of Guests (Max: {farmhouse.maxGuests || 20})</Text>
+                        <CustomDropdown
+                            options={Array.from({ length: farmhouse.maxGuests || 20 }, (_, i) => `${i + 1} Guest${i > 0 ? 's' : ''}`)}
+                            value={`${numberOfGuests} Guest${numberOfGuests > 1 ? 's' : ''}`}
+                            onSelect={(val) => setNumberOfGuests(parseInt(val.split(' ')[0]))}
+                            placeholder="Select guests"
+                        />
+                    </>
+                )}
+
                 <View style={styles.previewContainer}>
                     <View style={styles.previewItem}>
                         <Text style={styles.previewLabel}>Check In</Text>
@@ -205,21 +247,21 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     </View>
                 </View>
 
-                <TouchableOpacity style={styles.primaryButton} onPress={() => setStep('invoice')}>
+                <TouchableOpacity style={styles.primaryButton} onPress={() => setStep('summary')}>
                     <Text style={styles.primaryButtonText}>
-                        {mode === 'host' ? 'Review Block' : 'Confirm Details'}
+                        {mode === 'host' ? 'Review Block' : 'Review Enquiry'}
                     </Text>
                 </TouchableOpacity>
 
                 <View style={{ height: 20 }} />
             </ScrollView>
         );
-    }, [selectedDate, selectedTime, durationString, mode, checkOutDate]);
+    }, [selectedDate, selectedTime, durationString, numberOfGuests, mode, checkOutDate]);
 
-    const renderInvoiceStep = useMemo(() => (
+    const renderSummaryStep = useMemo(() => (
         <>
             <View style={styles.invoiceHeader}>
-                <Text style={styles.invoiceTitle}>{mode === 'host' ? 'Block Details' : 'Invoice'}</Text>
+                <Text style={styles.invoiceTitle}>{mode === 'host' ? 'Block Details' : 'Enquiry Summary'}</Text>
                 <View style={styles.invoiceDate}>
                     <Text style={styles.invoiceDateText}>{formatDate(new Date())}</Text>
                 </View>
@@ -231,20 +273,33 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     <Text style={styles.billValue}>{farmhouse.name}</Text>
                 </View>
                 <View style={styles.billRow}>
+                    <Text style={styles.billLabel}>Check-in Date</Text>
+                    <Text style={styles.billValue}>{formatDate(selectedDate)}</Text>
+                </View>
+                <View style={styles.billRow}>
+                    <Text style={styles.billLabel}>Check-in Time</Text>
+                    <Text style={styles.billValue}>{selectedTime}</Text>
+                </View>
+                <View style={styles.billRow}>
                     <Text style={styles.billLabel}>Duration</Text>
                     <Text style={styles.billValue}>{durationString}</Text>
                 </View>
+                {mode === 'guest' && (
+                    <View style={styles.billRow}>
+                        <Text style={styles.billLabel}>Guests</Text>
+                        <Text style={styles.billValue}>{numberOfGuests} Guest{numberOfGuests > 1 ? 's' : ''}</Text>
+                    </View>
+                )}
                 <View style={styles.divider} />
                 {mode === 'guest' ? (
                     <>
-                        <View style={styles.billRow}>
-                            <Text style={styles.billLabel}>Stay Cost</Text>
-                            <Text style={styles.billValue}>₹{stayCost.toFixed(0)}</Text>
-                        </View>
                         <View style={[styles.billRow, styles.totalRow]}>
-                            <Text style={styles.totalLabel}>Grand Total</Text>
+                            <Text style={styles.totalLabel}>Estimated Total</Text>
                             <Text style={styles.totalValue}>₹{totalAmount.toFixed(0)}</Text>
                         </View>
+                        <Text style={styles.noteText}>
+                            * Final price will be confirmed by the host
+                        </Text>
                     </>
                 ) : (
                     <View style={styles.billRow}>
@@ -255,14 +310,17 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             </View>
 
             {mode === 'guest' && (
-                <View style={styles.advanceBanner}>
-                    <Text style={styles.advanceText}>Advance Payable (50%): <Text style={styles.advanceAmount}>₹{advanceAmount.toFixed(0)}</Text></Text>
+                <View style={styles.infoBanner}>
+                    <Ionicons name="information-circle-outline" size={20} color="#666" />
+                    <Text style={styles.infoText}>
+                        Your enquiry will be sent to the host. Payment will be required only after host approval.
+                    </Text>
                 </View>
             )}
 
             <TouchableOpacity style={styles.payButton} onPress={handleAction}>
                 <Text style={styles.payButtonText}>
-                    {mode === 'guest' ? `Pay ₹${advanceAmount.toFixed(0)} Now` : 'Confirm Block'}
+                    {mode === 'guest' ? 'Submit Enquiry' : 'Confirm Block'}
                 </Text>
             </TouchableOpacity>
 
@@ -270,7 +328,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <Text style={styles.backLinkText}>Edit Details</Text>
             </TouchableOpacity>
         </>
-    ), [mode, durationString, stayCost, totalAmount, advanceAmount, farmhouse.name]);
+    ), [mode, durationString, selectedDate, selectedTime, numberOfGuests, totalAmount, farmhouse.name]);
 
     if (!visible) return null;
 
@@ -288,14 +346,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <Animated.View style={[styles.card, { transform: [{ translateY: cardTranslateY }] }]}>
                     <View style={styles.header}>
                         <Text style={styles.title}>
-                            {step === 'config' ? (mode === 'host' ? 'Block Dates' : 'Configure Stay') : (mode === 'host' ? 'Confirm' : 'Payment')}
+                            {step === 'config' ? (mode === 'host' ? 'Block Dates' : 'Submit Enquiry') : (mode === 'host' ? 'Confirm' : 'Review')}
                         </Text>
                         <TouchableOpacity onPress={handleClose}>
                             <Ionicons name="close" size={24} color="#666" />
                         </TouchableOpacity>
                     </View>
 
-                    {step === 'config' ? renderConfigStep : renderInvoiceStep}
+                    {step === 'config' ? renderConfigStep : renderSummaryStep}
                 </Animated.View>
             </View>
         </Modal>
@@ -309,7 +367,7 @@ const styles = StyleSheet.create({
     },
     backdrop: {
         ...StyleSheet.absoluteFillObject,
-        backgroundColor: 'rgba(0,0,0,0.6)', // Darker backdrop for "dark grey" effect
+        backgroundColor: 'rgba(0,0,0,0.6)',
     },
     card: {
         backgroundColor: '#fff',
@@ -374,7 +432,7 @@ const styles = StyleSheet.create({
         ...Typography.get(16, 'bold'),
         color: '#fff',
     },
-    // Invoice Styles
+    // Invoice/Summary Styles
     invoiceHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -396,28 +454,36 @@ const styles = StyleSheet.create({
         color: '#666',
     },
     billContainer: {
-        backgroundColor: '#f8f9fa',
-        borderRadius: 16,
+        backgroundColor: '#fff',
+        borderRadius: 20,
         padding: 20,
         marginBottom: 20,
+        borderWidth: 1,
+        borderColor: '#f0f0f0',
+        elevation: 3,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.06,
+        shadowRadius: 8,
     },
     billRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        marginBottom: 12,
+        marginBottom: 14,
+        alignItems: 'center',
     },
     billLabel: {
         ...Typography.get(14),
-        color: '#666',
+        color: '#888',
     },
     billValue: {
         ...Typography.get(14, '600'),
-        color: '#333',
+        color: '#1a1a1a',
     },
     divider: {
         height: 1,
-        backgroundColor: '#eee',
-        marginVertical: 12,
+        backgroundColor: '#f0f0f0',
+        marginVertical: 14,
     },
     // Selector Styles
     sectionLabel: {
@@ -451,7 +517,6 @@ const styles = StyleSheet.create({
     },
     timeChipTextActive: {
         color: '#fff',
-        // fontWeight: 'bold', // Removed to prevent layout shift
     },
     durationContainer: {
         flexDirection: 'row',
@@ -478,7 +543,36 @@ const styles = StyleSheet.create({
     },
     durationPillTextActive: {
         color: '#FF385C',
-        // fontWeight: 'bold', // Removed to prevent layout shift
+    },
+    // Guest selector styles
+    guestsContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 20,
+        gap: 16,
+    },
+    guestButton: {
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: '#F8F9FA',
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#eee',
+    },
+    guestCountBox: {
+        alignItems: 'center',
+        minWidth: 80,
+    },
+    guestCountText: {
+        ...Typography.get(24, 'bold'),
+        color: '#333',
+    },
+    guestCountLabel: {
+        ...Typography.get(12),
+        color: '#666',
     },
     totalRow: {
         marginTop: 4,
@@ -492,19 +586,26 @@ const styles = StyleSheet.create({
         ...Typography.get(16, 'bold'),
         color: '#333',
     },
-    advanceBanner: {
-        backgroundColor: '#FFF0F3',
-        padding: 16,
+    noteText: {
+        ...Typography.get(12),
+        color: '#999',
+        fontStyle: 'italic',
+        marginTop: 8,
+    },
+    infoBanner: {
+        flexDirection: 'row',
+        backgroundColor: '#F8F9FA',
+        padding: 14,
         borderRadius: 12,
         marginBottom: 20,
-        alignItems: 'center',
+        alignItems: 'flex-start',
+        gap: 10,
     },
-    advanceText: {
-        ...Typography.get(14, '500'),
-        color: '#FF385C',
-    },
-    advanceAmount: {
-        fontWeight: 'bold',
+    infoText: {
+        ...Typography.get(13),
+        color: '#666',
+        flex: 1,
+        lineHeight: 18,
     },
     payButton: {
         backgroundColor: '#FF385C',

@@ -1,57 +1,73 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import PropertyCard from "./PropertyCard";
 import { Button } from "./ui/button";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal, Sparkles, Waves, Dog, Utensils } from "lucide-react";
 import { FARMHOUSES } from "@/data/farmhouses";
 
-const ListingGrid = () => {
+export default function ListingGrid() {
+    const [activeFilter, setActiveFilter] = useState("all");
+
+    const filters = [
+        { id: "all", label: "All", icon: Sparkles },
+        { id: "pool", label: "With Pool", icon: Waves },
+        { id: "pet", label: "Pet Friendly", icon: Dog },
+        { id: "catering", label: "Catering", icon: Utensils },
+    ];
+
     return (
-        <section id="farmhouses" className="py-24 bg-muted/50">
-            <div className="container mx-auto px-6 md:px-8">
-
-                <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-6">
-                    <div>
-                        <h2 className="text-4xl font-bold tracking-tight mb-2">Featured Farmhouses in Hyderabad</h2>
-                        <p className="text-muted-foreground text-lg">Browse properties that have cleared our inspection.</p>
-                    </div>
-
-                    {/* Filters Bar */}
-                    <div className="flex flex-wrap gap-3">
-                        <Button variant="outline" size="sm" className="rounded-full border-border bg-white hover:bg-neutral-50 hover:border-neutral-300">
-                            <SlidersHorizontal className="w-4 h-4 mr-2" /> All Filters
-                        </Button>
-                        <Button variant="secondary" size="sm" className="rounded-full bg-black text-white hover:bg-black/90">
-                            All
-                        </Button>
-                        <Button variant="outline" size="sm" className="rounded-full border-border bg-white hover:bg-neutral-50 hover:border-neutral-300">
-                            With Pool
-                        </Button>
-                        <Button variant="outline" size="sm" className="rounded-full border-border bg-white hover:bg-neutral-50 hover:border-neutral-300">
-                            Pet Friendly
-                        </Button>
-                        <Button variant="outline" size="sm" className="rounded-full border-border bg-white hover:bg-neutral-50 hover:border-neutral-300">
-                            Under ₹7,000
-                        </Button>
+        <section className="min-h-screen bg-gradient-to-b from-neutral-50 via-white to-neutral-50/50">
+            {/* Filters Bar - Static, not sticky */}
+            <div className="bg-white border-b border-neutral-100">
+                <div className="container mx-auto px-4 md:px-8 py-4">
+                    <div className="flex items-center justify-between">
+                        <p className="text-neutral-500 text-sm hidden md:block">
+                            <span className="font-semibold text-neutral-800">{FARMHOUSES.length}</span> properties
+                        </p>
+                        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar flex-1 md:flex-none md:justify-center">
+                            <Button variant="outline" size="sm" className="rounded-full border-neutral-200 bg-white hover:bg-neutral-50 flex-shrink-0 h-9 text-xs font-medium">
+                                <SlidersHorizontal className="w-3.5 h-3.5 mr-1.5" />
+                                Filters
+                            </Button>
+                            {filters.map((filter) => {
+                                const Icon = filter.icon;
+                                const isActive = activeFilter === filter.id;
+                                return (
+                                    <Button
+                                        key={filter.id}
+                                        variant={isActive ? "default" : "outline"}
+                                        size="sm"
+                                        onClick={() => setActiveFilter(filter.id)}
+                                        className={`rounded-full flex-shrink-0 h-9 text-xs font-medium ${isActive
+                                            ? "bg-neutral-900 text-white hover:bg-neutral-800 border-transparent"
+                                            : "border-neutral-200 bg-white hover:bg-neutral-50"
+                                            }`}
+                                    >
+                                        <Icon className="w-3.5 h-3.5 mr-1.5" />
+                                        {filter.label}
+                                    </Button>
+                                );
+                            })}
+                        </div>
+                        <div className="hidden md:block w-24" />
                     </div>
                 </div>
+            </div>
 
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {/* Property Grid */}
+            <div className="container mx-auto px-4 md:px-8 py-8">
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {FARMHOUSES.map((prop, index) => (
                         <PropertyCard key={prop.id} farmhouse={prop} index={index} />
                     ))}
                 </div>
-
                 <div className="mt-12 text-center">
-                    <Button size="lg" className="h-12 px-8 rounded-full bg-white border border-neutral-200 text-foreground hover:bg-neutral-50 hover:border-neutral-300 shadow-sm text-base font-semibold">
-                        View All Properties
+                    <Button size="lg" variant="outline" className="h-12 px-10 rounded-full border-2 border-neutral-900 text-neutral-900 hover:bg-neutral-900 hover:text-white font-semibold transition-all">
+                        Show More Properties
                     </Button>
                 </div>
-
             </div>
         </section>
     );
-};
-
-export default ListingGrid;
+}

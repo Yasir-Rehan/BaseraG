@@ -4,9 +4,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { Typography } from '../constants/typography';
+import { ViewModeToggle } from '../components/ViewModeToggle';
+import { useViewMode } from '../context/ViewModeContext';
 
 export const ProfileScreen = () => {
     const navigation = useNavigation<any>();
+    const { isHostView } = useViewMode();
 
     const menuItems = [
         { icon: 'stats-chart-outline', label: 'Host Dashboard', screen: 'Dashboard' },
@@ -48,24 +51,32 @@ export const ProfileScreen = () => {
                     </TouchableOpacity>
                 </View>
 
-                {/* Become a Host Card */}
-                <TouchableOpacity
-                    style={styles.hostCard}
-                    onPress={() => navigation.navigate('BecomeHost')}
-                    activeOpacity={0.9}
-                >
-                    <View style={styles.hostCardContent}>
-                        <View style={styles.hostTextContainer}>
-                            <Text style={styles.hostTitle}>Become a Host</Text>
-                            <Text style={styles.hostSubtitle}>
-                                Earn extra income by listening your property with Basera.
-                            </Text>
+                {/* View Mode Toggle */}
+                <View style={styles.viewModeCard}>
+                    <Text style={styles.viewModeLabel}>Switch View Mode</Text>
+                    <ViewModeToggle />
+                </View>
+
+                {/* Become a Host Card - only show in guest mode */}
+                {!isHostView && (
+                    <TouchableOpacity
+                        style={styles.hostCard}
+                        onPress={() => navigation.navigate('BecomeHost')}
+                        activeOpacity={0.9}
+                    >
+                        <View style={styles.hostCardContent}>
+                            <View style={styles.hostTextContainer}>
+                                <Text style={styles.hostTitle}>Become a Host</Text>
+                                <Text style={styles.hostSubtitle}>
+                                    Earn extra income by listening your property with Basera.
+                                </Text>
+                            </View>
+                            <View style={styles.hostIconContainer}>
+                                <Ionicons name="home" size={32} color="#fff" />
+                            </View>
                         </View>
-                        <View style={styles.hostIconContainer}>
-                            <Ionicons name="home" size={32} color="#fff" />
-                        </View>
-                    </View>
-                </TouchableOpacity>
+                    </TouchableOpacity>
+                )}
 
                 {/* Menu Items */}
                 <View style={styles.menuContainer}>
@@ -268,5 +279,22 @@ const styles = StyleSheet.create({
     menuLabelDashboard: {
         color: '#FF385C',
         fontWeight: 'bold',
+    },
+    viewModeCard: {
+        backgroundColor: '#fff',
+        borderRadius: 16,
+        padding: 16,
+        marginBottom: 24,
+        elevation: 2,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 8,
+    },
+    viewModeLabel: {
+        ...Typography.get(14, '600'),
+        color: '#333',
+        marginBottom: 12,
+        textAlign: 'center',
     },
 });

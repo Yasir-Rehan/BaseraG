@@ -21,8 +21,8 @@ const TrustSection = () => {
                     viewport={{ once: true }}
                     className="max-w-3xl mx-auto mb-16"
                 >
-                    <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">
-                        Trust is not a feature. <br /> It's our product.
+                    <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6 font-inter">
+                        Trust is not a feature. <br /> It&apos;s our product.
                     </h2>
                     <p className="text-lg text-neutral-400">
                         We don't just list farmhouses. We vet them, verify them, and stand behind them.

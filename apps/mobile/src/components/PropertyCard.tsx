@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Image, Dimensions, TouchableOpacity, Animated, 
 import { Ionicons } from '@expo/vector-icons';
 import { Farmhouse } from '../types/farmhouse';
 import { Typography } from '../constants/typography';
+import { Colors } from '../constants/colors';
 import { useFavorites } from '../context/FavoritesContext';
 import { useNavigation } from '@react-navigation/native';
 
@@ -67,7 +68,6 @@ const PropertyCardComponent: React.FC<PropertyCardProps> = ({ farmhouse }) => {
                         { useNativeDriver: false, listener: onScroll }
                     )}
                     scrollEventThrottle={16}
-                    // STRICT PAGING: snap exactly to card width, deceleration fast
                     snapToInterval={CARD_WIDTH}
                     decelerationRate="fast"
                     disableIntervalMomentum={true}
@@ -96,6 +96,12 @@ const PropertyCardComponent: React.FC<PropertyCardProps> = ({ farmhouse }) => {
                     ))}
                 </View>
 
+                {/* Verified Badge on Image (like Featured) */}
+                <View style={styles.verifiedOverlay}>
+                    <Ionicons name="shield-checkmark" size={12} color="#fff" />
+                    <Text style={styles.verifiedOverlayText}>{farmhouse.verifiedDate}</Text>
+                </View>
+
                 {/* Favorite Button */}
                 <TouchableOpacity
                     style={styles.favButton}
@@ -112,16 +118,20 @@ const PropertyCardComponent: React.FC<PropertyCardProps> = ({ farmhouse }) => {
 
             {/* Content */}
             <Pressable style={styles.contentContainer} onPress={handlePress}>
+                {/* Title and BaseraScore row */}
                 <View style={styles.row}>
                     <Text style={styles.name}>{farmhouse.name}</Text>
-                    <View style={styles.ratingContainer}>
-                        <Ionicons name="star" size={14} color="#333" />
-                        <Text style={styles.rating}>{farmhouse.rating}</Text>
+                    <View style={styles.scoreContainer}>
+                        <Ionicons name="star" size={12} color="#FFD700" style={{ marginRight: 4 }} />
+                        <Text style={styles.scoreValue}>{farmhouse.baseraScore}</Text>
+                        <Text style={styles.scoreMax}>/10</Text>
                     </View>
                 </View>
 
+                {/* Location */}
                 <Text style={styles.location}>{farmhouse.location}</Text>
 
+                {/* Price and CTA */}
                 <View style={styles.footerRow}>
                     <Text style={styles.price}>
                         ₹{farmhouse.basePrice.toLocaleString()}
@@ -198,32 +208,56 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
+    verifiedOverlay: {
+        position: 'absolute',
+        top: 12,
+        left: 12,
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: Colors.trust,
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+        borderRadius: 6,
+    },
+    verifiedOverlayText: {
+        ...Typography.heading(11, '500'),
+        color: '#fff',
+        marginLeft: 5,
+    },
     contentContainer: {
-        paddingHorizontal: 16, // Added padding for content
+        paddingHorizontal: 16,
     },
     row: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 4,
+        marginBottom: 3,
     },
     name: {
-        ...Typography.get(18, 'bold'), // Increased size
+        ...Typography.get(15, '700'),
         color: '#333',
+        flex: 1,
     },
-    ratingContainer: {
+    scoreContainer: {
         flexDirection: 'row',
         alignItems: 'center',
+        backgroundColor: '#1a1a1a',
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 6,
     },
-    rating: {
-        marginLeft: 4,
-        ...Typography.get(14, '600'),
-        color: '#333',
+    scoreValue: {
+        ...Typography.get(13, '700'),
+        color: '#fff',
+    },
+    scoreMax: {
+        ...Typography.get(10, '500'),
+        color: 'rgba(255,255,255,0.7)',
     },
     location: {
-        ...Typography.get(14),
+        ...Typography.get(12, '400'),
         color: '#666',
-        marginBottom: 8,
+        marginBottom: 4,
     },
     footerRow: {
         flexDirection: 'row',

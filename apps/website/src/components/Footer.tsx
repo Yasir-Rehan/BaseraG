@@ -4,7 +4,7 @@ import { Facebook, Instagram, Twitter, Linkedin } from "lucide-react";
 
 const Footer = () => {
     return (
-        <footer className="bg-[#0F172A] text-white pt-20 pb-10 border-t border-white/10">
+        <footer className="bg-[#0F172A] text-white pt-20 pb-10 border-t border-white/10 font-inter">
             <div className="container mx-auto px-6 md:px-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 mb-16">
 

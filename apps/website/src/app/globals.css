@@ -1,29 +1,26 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #333333;
+@layer utilities {
+  .font-inter {
+    font-family: var(--font-inter);
+  }
+}
 
-  /* Basera App Colors */
-  --primary: #FF385C;
-  --primary-foreground: #ffffff;
-  --primary-light: #FFF0F3;
+@layer base {
+  html {
+    font-size: 14px;
+    scroll-padding-top: 80px;
+    /* Helper for anchor links if used */
+  }
 
-  --muted: #F8F9FA;
-  --muted-foreground: #666666;
+  * {
+    @apply border-border;
+  }
 
-  --border: #eeeeee;
-
-  /* Indicators */
-  --success: #22c55e;
-  /* Green-500 */
-
-  /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.05);
-
-  --font-inter: 'Inter', sans-serif;
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-inter);
+  }
 }
 
 @theme inline {
@@ -83,4 +80,27 @@ p {
 
 ::-webkit-scrollbar-thumb:hover {
   background-color: rgba(0, 0, 0, 0.2);
+}
+
+/* NUCLEAR FONT FIX */
+* {
+  font-family: var(--font-inter) !important;
+}
+
+/* Override for Hero Heading */
+.font-montserrat {
+  font-family: var(--font-montserrat) !important;
+}
+
+.hero-heading-force {
+  font-family: var(--font-montserrat) !important;
+  font-weight: 500 !important;
+}
+
+.font-nunito {
+  font-family: var(--font-nunito) !important;
+}
+
+#navbar-logo-text {
+  font-family: var(--font-nunito) !important;
 }

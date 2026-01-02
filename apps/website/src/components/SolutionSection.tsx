@@ -32,9 +32,9 @@ const SolutionSection = () => {
     return (
         <section id="how-it-works" className="py-24 bg-white">
             <div className="container mx-auto px-6 md:px-8">
-                <div className="mb-20 max-w-2xl">
-                    <span className="text-primary font-bold tracking-widest uppercase text-sm">How Basera Works</span>
-                    <h2 className="text-4xl md:text-5xl font-bold mt-3 text-foreground">The cure for booking anxiety.</h2>
+                <div className="mb-20 max-w-2xl text-center md:text-left">
+                    <span className="text-primary font-bold tracking-widest uppercase text-sm font-inter">How Basera Works</span>
+                    <h2 className="text-4xl md:text-5xl font-bold mt-3 text-foreground font-inter">The cure for booking anxiety.</h2>
                 </div>
 
                 <div className="grid md:grid-cols-4 gap-x-8 gap-y-12 relative">

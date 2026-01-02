@@ -29,7 +29,7 @@ const HeroImageSlider = () => {
     const currentProperty = FEATURED_PROPERTIES[currentIndex];
 
     return (
-        <div className="relative w-full h-full overflow-hidden bg-neutral-900">
+        <div className="relative w-full h-full mt-20 overflow-hidden bg-neutral-900">
             {/* Clickable Overlay */}
             <Link
                 href={`/properties/${currentProperty.id}`}
