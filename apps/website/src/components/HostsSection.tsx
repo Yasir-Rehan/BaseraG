@@ -106,22 +106,23 @@ const HostsSection = () => {
                         </div>
 
                         {/* Earnings Graph */}
-                        <div className="bg-neutral-50 rounded-xl p-4 flex-1">
-                            <div className="flex items-end justify-between h-full gap-2 pb-6 relative">
+                        <div className="bg-neutral-50 rounded-xl p-4 h-[140px]">
+                            <div className="flex items-end justify-between h-full gap-3">
                                 {earningsData.map((item, index) => {
                                     const barHeight = Math.round((item.value / maxValue) * 100);
                                     return (
                                         <div key={item.month} className="flex-1 flex flex-col items-center h-full">
-                                            <div className="flex-1 w-full flex items-end">
+                                            <div className="flex-1 w-full flex items-end justify-center">
                                                 <motion.div
-                                                    className="w-full bg-gradient-to-t from-[#FF385C] to-[#FF6B8A] rounded-t-lg min-h-[8px]"
+                                                    className="w-8 bg-gradient-to-t from-[#FF385C] to-[#FF6B8A] rounded-t-lg"
                                                     initial={{ height: 8 }}
                                                     whileInView={{ height: `${barHeight}%` }}
                                                     transition={{ duration: 0.6, delay: 0.2 + index * 0.08 }}
                                                     viewport={{ once: true }}
+                                                    style={{ minHeight: '8px' }}
                                                 />
                                             </div>
-                                            <span className="text-[10px] font-semibold text-neutral-500 mt-2 absolute bottom-0">{item.month}</span>
+                                            <span className="text-[10px] font-semibold text-neutral-500 mt-2">{item.month}</span>
                                         </div>
                                     );
                                 })}

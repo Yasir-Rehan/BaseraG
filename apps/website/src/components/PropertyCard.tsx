@@ -286,7 +286,7 @@ const PropertyCardComponent = ({ farmhouse, index = 0, variant = 'default' }: Pr
                                 size="sm"
                                 className="bg-[#FF385C] hover:bg-[#E31C5F] text-white rounded-full px-5 h-9 text-sm font-bold shadow-md shadow-red-200 transition-all"
                             >
-                                Book Now
+                                Enquire
                             </Button>
                         </motion.div>
                     </div>
