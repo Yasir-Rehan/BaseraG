@@ -19,7 +19,7 @@ const PersonaSection = () => {
                         <div className="bg-neutral-200 rounded-3xl aspect-square md:aspect-[4/3] relative overflow-hidden">
                             <img
                                 src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=1600&auto=format&fit=crop"
-                                alt="Friends Group having fun"
+                                alt="Group of friends laughing together outdoors"
                                 className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
                             />
                         </div>
@@ -39,7 +39,7 @@ const PersonaSection = () => {
                         <h2 className="text-3xl md:text-5xl font-bold leading-tight text-foreground">
                             You organize the trip. <br />
                             You collect the money. <br />
-                            <span className="text-neutral-400">You fear the place will suck.</span>
+                            <span className="text-neutral-500">You fear the place will suck.</span>
                         </h2>
 
                         <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">

@@ -19,7 +19,7 @@ const faqs = [
     },
     {
         question: "What is the Peace Score?",
-        answer: "It's our proprietary rating system (out of 5) that combines verified guest reviews with our monthly audit scores for accuracy, cleanliness, and safety.",
+        answer: "It's our proprietary rating system (out of 10) that combines verified guest reviews with our monthly audit scores for accuracy, cleanliness, and safety.",
     },
     {
         question: "Do you allow loud music/parties?",
@@ -41,7 +41,7 @@ const FAQSection = () => {
                 <Accordion type="single" collapsible className="w-full space-y-4">
                     {faqs.map((faq, index) => (
                         <AccordionItem key={index} value={`item-${index}`} className="bg-white border rounded-xl px-4 shadow-sm">
-                            <AccordionTrigger className="text-lg font-medium py-4 px-2 hover:no-underline hover:text-primary">
+                            <AccordionTrigger className="text-left text-base md:text-lg gap-4 font-medium py-4 px-2 hover:no-underline hover:text-primary">
                                 {faq.question}
                             </AccordionTrigger>
                             <AccordionContent className="text-muted-foreground px-2 pb-4 leading-relaxed">

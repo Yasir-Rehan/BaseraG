@@ -1,12 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { MoveLeft, Facebook } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function LoginPage() {
+    // No auth provider is connected yet, so every sign-in route says so.
+    const [unavailable, setUnavailable] = useState(false);
     return (
         <main className="min-h-screen bg-white font-inter flex p-4">
 
@@ -57,20 +59,29 @@ export default function LoginPage() {
                     className="w-full max-w-sm space-y-8"
                 >
                     <div className="text-center lg:text-left">
-                        <h1 className="text-3xl font-bold text-neutral-900 tracking-tight">Log in</h1>
+                        <h1 className="text-3xl font-bold text-neutral-900 tracking-tight">Sign in</h1>
                         <p className="text-neutral-500 mt-2">Enter your details to access your account.</p>
                     </div>
 
                     <div className="space-y-4">
                         <motion.button
+                            type="button"
+                            onClick={() => setUnavailable(true)}
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             className="w-full h-12 rounded-xl border border-neutral-300 flex items-center justify-center gap-3 hover:bg-neutral-50 transition-colors font-medium text-neutral-700"
                         >
-                            <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-5 h-5" alt="Google" />
+                            <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
+                                <path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.3-4.8 3.3-8.2z" />
+                                <path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.6l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.2V17A11 11 0 0 0 12 23z" />
+                                <path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7H2.2a11 11 0 0 0 0 10l3.6-2.8z" />
+                                <path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.1A11 11 0 0 0 2.2 7l3.6 2.8C6.7 7.2 9.1 5.4 12 5.4z" />
+                            </svg>
                             Continue with Google
                         </motion.button>
                         <motion.button
+                            type="button"
+                            onClick={() => setUnavailable(true)}
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             className="w-full h-12 rounded-xl border border-neutral-300 flex items-center justify-center gap-3 hover:bg-neutral-50 transition-colors font-medium text-neutral-700"
@@ -85,15 +96,15 @@ export default function LoginPage() {
                         <div className="relative flex justify-center text-xs uppercase"><span className="bg-white px-2 text-neutral-500">Or continue with email</span></div>
                     </div>
 
-                    <form className="space-y-4">
+                    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); setUnavailable(true); }}>
                         <motion.div
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.3 }}
                             className="space-y-2"
                         >
-                            <label className="text-sm font-medium text-neutral-700">Email address</label>
-                            <input type="email" placeholder="name@example.com" className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                            <label htmlFor="email" className="text-sm font-medium text-neutral-700">Email address</label>
+                            <input id="email" type="email" autoComplete="email" required placeholder="name@example.com" className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                         </motion.div>
                         <motion.div
                             initial={{ opacity: 0, y: 10 }}
@@ -102,10 +113,9 @@ export default function LoginPage() {
                             className="space-y-2"
                         >
                             <div className="flex justify-between">
-                                <label className="text-sm font-medium text-neutral-700">Password</label>
-                                <a href="#" className="text-sm font-medium text-primary hover:underline">Forgot password?</a>
+                                <label htmlFor="password" className="text-sm font-medium text-neutral-700">Password</label>
                             </div>
-                            <input type="password" placeholder="••••••••" className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                            <input id="password" type="password" autoComplete="current-password" required placeholder="••••••••" className="w-full h-12 px-4 rounded-xl border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                         </motion.div>
 
                         <motion.div
@@ -113,20 +123,17 @@ export default function LoginPage() {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.5 }}
                         >
-                            <Button className="w-full h-12 text-base font-bold rounded-xl bg-primary hover:bg-primary/90 mt-2 shadow-lg hover:shadow-xl transition-all">
-                                Log in
+                            <Button className="w-full h-12 text-base font-bold rounded-full bg-primary hover:bg-primary/90 mt-2 shadow-lg hover:shadow-xl transition-all">
+                                Sign in
                             </Button>
                         </motion.div>
                     </form>
 
-                    <motion.p
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.6 }}
-                        className="text-center text-neutral-500 text-sm"
-                    >
-                        Don't have an account? <Link href="/signup" className="font-bold text-neutral-900 hover:underline">Sign up</Link>
-                    </motion.p>
+                    {unavailable && (
+                        <p role="status" className="rounded-xl bg-primary-light p-4 text-sm text-neutral-800">
+                            Sign-in isn&apos;t available yet. You can still <Link href="/properties" className="font-bold underline">browse properties</Link> and save favourites on this device.
+                        </p>
+                    )}
                 </motion.div>
             </motion.div>
         </main>

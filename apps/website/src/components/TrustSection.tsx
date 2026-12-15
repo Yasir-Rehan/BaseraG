@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 
 const stats = [
     { label: "Properties Verified", value: "250+" },
-    { label: "Average Peace Score", value: "4.8" },
+    { label: "Average Peace Score", value: "9.6" },
     { label: "Support Available", value: "24/7" },
     { label: "Accuracy Guarantee", value: "100%" },
 ];
@@ -25,11 +25,11 @@ const TrustSection = () => {
                         Trust is not a feature. <br /> It&apos;s our product.
                     </h2>
                     <p className="text-lg text-neutral-400">
-                        We don't just list farmhouses. We vet them, verify them, and stand behind them.
+                        We don&apos;t just list farmhouses. We vet them, verify them, and stand behind them.
                     </p>
                 </motion.div>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10">
                     {stats.map((stat, i) => (
                         <motion.div
                             key={i}
@@ -42,7 +42,7 @@ const TrustSection = () => {
                             <div className="text-5xl md:text-6xl font-bold text-primary mb-2">
                                 {stat.value}
                             </div>
-                            <div className="text-sm md:text-base font-medium text-neutral-400 uppercase tracking-widest">
+                            <div className="text-sm md:text-base font-medium text-neutral-400 uppercase tracking-wide">
                                 {stat.label}
                             </div>
                         </motion.div>

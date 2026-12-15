@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import React, { createContext, useCallback, useContext, useMemo, useSyncExternalStore, ReactNode } from "react";
 
 interface FavoritesContextType {
     favorites: string[];
@@ -12,29 +12,65 @@ interface FavoritesContextType {
 
 const FavoritesContext = createContext<FavoritesContextType | undefined>(undefined);
 
+const STORAGE_KEY = "basera:favorites";
+const listeners = new Set<() => void>();
+let memory = "[]"; // used when storage is blocked (e.g. private mode)
+
+const read = () => {
+    try {
+        return localStorage.getItem(STORAGE_KEY) ?? "[]";
+    } catch {
+        return memory;
+    }
+};
+
+const parse = (raw: string): string[] => {
+    try {
+        const value = JSON.parse(raw);
+        return Array.isArray(value) ? value.filter((id) => typeof id === "string") : [];
+    } catch {
+        return [];
+    }
+};
+
+const write = (ids: string[]) => {
+    memory = JSON.stringify(ids);
+    try {
+        localStorage.setItem(STORAGE_KEY, memory);
+    } catch {
+        // keep the in-memory copy
+    }
+    listeners.forEach((notify) => notify());
+};
+
+const subscribe = (notify: () => void) => {
+    listeners.add(notify);
+    window.addEventListener("storage", notify);
+    return () => {
+        listeners.delete(notify);
+        window.removeEventListener("storage", notify);
+    };
+};
+
 export const FavoritesProvider = ({ children }: { children: ReactNode }) => {
-    const [favorites, setFavorites] = useState<string[]>([]);
+    const raw = useSyncExternalStore(subscribe, read, () => "[]");
+    const favorites = useMemo(() => parse(raw), [raw]);
 
     const addFavorite = useCallback((id: string) => {
-        setFavorites(prev => {
-            if (prev.includes(id)) return prev;
-            return [...prev, id];
-        });
+        const ids = parse(read());
+        if (!ids.includes(id)) write([...ids, id]);
     }, []);
 
     const removeFavorite = useCallback((id: string) => {
-        setFavorites(prev => prev.filter(fav => fav !== id));
+        write(parse(read()).filter((fav) => fav !== id));
     }, []);
-
-    const isFavorite = useCallback((id: string) => {
-        return favorites.includes(id);
-    }, [favorites]);
 
     const toggleFavorite = useCallback((id: string) => {
-        setFavorites(prev =>
-            prev.includes(id) ? prev.filter(fav => fav !== id) : [...prev, id]
-        );
+        const ids = parse(read());
+        write(ids.includes(id) ? ids.filter((fav) => fav !== id) : [...ids, id]);
     }, []);
+
+    const isFavorite = useCallback((id: string) => favorites.includes(id), [favorites]);
 
     return (
         <FavoritesContext.Provider value={{ favorites, addFavorite, removeFavorite, isFavorite, toggleFavorite }}>

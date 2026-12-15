@@ -21,7 +21,7 @@ export default function FavoritesPage() {
             <div className="container mx-auto px-6 lg:px-8 pt-28 pb-16">
                 {/* Header */}
                 <div className="flex items-center gap-4 mb-8">
-                    <Link href="/" className="p-2 rounded-full bg-neutral-100 hover:bg-neutral-200 transition-colors">
+                    <Link href="/" aria-label="Back to home" className="p-3 rounded-full bg-neutral-100 hover:bg-neutral-200 transition-colors">
                         <ArrowLeft className="w-5 h-5" />
                     </Link>
                     <h1 className="text-3xl font-bold text-neutral-900">Saved Properties</h1>
@@ -43,14 +43,14 @@ export default function FavoritesPage() {
                             <Heart className="w-12 h-12 text-neutral-300" />
                         </div>
                         <h2 className="text-2xl font-bold text-neutral-900 mb-2">No saved properties yet</h2>
-                        <p className="text-neutral-500 max-w-md mb-8">
+                        <p className="text-neutral-600 max-w-md mb-8">
                             Start exploring and tap the heart icon on properties you love to save them here.
                         </p>
                         <Link
                             href="/properties"
-                            className="bg-primary text-white px-8 py-3 rounded-xl font-bold hover:bg-primary/90 transition-colors"
+                            className="bg-primary text-white px-8 py-3 rounded-full font-bold hover:bg-primary/90 transition-colors"
                         >
-                            Explore Properties
+                            View Properties
                         </Link>
                     </motion.div>
                 )}
