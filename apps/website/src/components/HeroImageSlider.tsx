@@ -13,7 +13,7 @@ const HeroImageSlider = () => {
 
     useEffect(() => {
         const timer = setInterval(() => {
-            nextSlide();
+            setCurrentIndex((prev) => (prev + 1) % FEATURED_PROPERTIES.length);
         }, 5000);
         return () => clearInterval(timer);
     }, [currentIndex]);

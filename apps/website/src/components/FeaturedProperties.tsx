@@ -1,72 +1,80 @@
 "use client";
 
-import React, { useRef } from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useRef } from "react";
 import { FARMHOUSES } from "@/data/farmhouses";
 import PropertyCard from "./PropertyCard";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+
+const SETS = 3;
+const SPEED = 45; // px per second
+const TOUCH_RESUME_DELAY = 2500; // let a swipe settle before drifting again
 
 const FeaturedProperties = () => {
-    const scrollContainerRef = useRef<HTMLDivElement>(null);
-    const [isPaused, setIsPaused] = React.useState(false);
+    const scrollerRef = useRef<HTMLDivElement>(null);
+    const hovered = useRef(false);
+    const focused = useRef(false);
+    const touchedUntil = useRef(0);
 
-    // Duplicate data for seamless loop (4 sets)
-    const displayFarmhouses = [...FARMHOUSES, ...FARMHOUSES, ...FARMHOUSES, ...FARMHOUSES];
+    useEffect(() => {
+        const scroller = scrollerRef.current;
+        if (!scroller) return;
 
-    React.useEffect(() => {
-        const container = scrollContainerRef.current;
-        if (!container) return;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let frame = 0;
+        let last = performance.now();
+        // scrollLeft can round to whole pixels, so the fractional position is kept here.
+        let position = scroller.scrollLeft;
 
-        let animationFrameId: number;
+        const tick = (now: number) => {
+            const elapsed = Math.min(now - last, 100);
+            last = now;
 
-        const animate = () => {
-            if (!isPaused) {
-                // Scroll speed: 0.5px per frame (slow)
-                container.scrollLeft += 0.8;
+            const paused =
+                hovered.current || focused.current || now < touchedUntil.current || reducedMotion.matches;
 
-                // Infinite Loop Reset
-                // We assume uniform default width for reset calculation
-                // Card min-width (280) + Gap (24) = 304px (approx)
-                // Better: Measure exactly 1 set width
-                const singleSetWidth = (container.scrollWidth / 4);
+            if (!paused) {
+                // Pick up from wherever the visitor scrolled to.
+                if (Math.abs(scroller.scrollLeft - position) > 2) position = scroller.scrollLeft;
 
-                if (container.scrollLeft >= singleSetWidth) {
-                    // Reset to 0 (Seamless if content is identical)
-                    // Subtract singleSetWidth to keep momentum remainder
-                    container.scrollLeft -= singleSetWidth;
-                }
+                const first = scroller.children[0] as HTMLElement;
+                const nextSet = scroller.children[FARMHOUSES.length] as HTMLElement;
+                const setWidth = nextSet.offsetLeft - first.offsetLeft;
+
+                position += (SPEED * elapsed) / 1000;
+                if (setWidth > 0 && position >= setWidth) position -= setWidth;
+                scroller.scrollLeft = position;
             }
-            animationFrameId = requestAnimationFrame(animate);
+            frame = requestAnimationFrame(tick);
         };
 
-        animationFrameId = requestAnimationFrame(animate);
-
-        return () => cancelAnimationFrame(animationFrameId);
-    }, [isPaused]);
+        frame = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(frame);
+    }, []);
 
     return (
         <div
-            className="w-full pb-4 pt-0 mt-0 bg-transparent"
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-            onTouchStart={() => setIsPaused(true)}
-            onTouchEnd={() => setIsPaused(false)}
+            ref={scrollerRef}
+            className="flex gap-4 sm:gap-6 overflow-x-auto px-4 py-4 no-scrollbar"
+            style={{ scrollbarWidth: "none" }}
+            onPointerEnter={(e) => { if (e.pointerType === "mouse") hovered.current = true; }}
+            onPointerLeave={() => { hovered.current = false; }}
+            onTouchStart={() => { touchedUntil.current = Infinity; }}
+            onTouchEnd={() => { touchedUntil.current = performance.now() + TOUCH_RESUME_DELAY; }}
+            onTouchCancel={() => { touchedUntil.current = performance.now() + TOUCH_RESUME_DELAY; }}
+            onFocus={() => { focused.current = true; }}
+            onBlur={() => { focused.current = false; }}
         >
-            {/* Cards Container - Full Width, No Padding */}
-            <div
-                ref={scrollContainerRef}
-                className="flex gap-6 overflow-x-auto pb-4 pt-4 no-scrollbar items-center px-4 md:px-0"
-                style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-            >
-                {displayFarmhouses.map((farmhouse, index) => (
+            {Array.from({ length: SETS }, (_, set) =>
+                FARMHOUSES.map((farmhouse) => (
+                    // Copies stay clickable but are hidden from screen readers and the tab order.
                     <div
-                        key={`${farmhouse.id}-${index}`}
-                        className="flex-shrink-0 h-[320px] flex items-center" // Reduced height to 320px
+                        key={`${set}-${farmhouse.id}`}
+                        className="h-[300px] sm:h-[340px] flex-shrink-0"
+                        aria-hidden={set > 0 || undefined}
                     >
-                        <PropertyCard farmhouse={farmhouse} index={index} variant="hero" />
+                        <PropertyCard farmhouse={farmhouse} variant="hero" tabIndex={set > 0 ? -1 : undefined} />
                     </div>
-                ))}
-            </div>
+                ))
+            )}
         </div>
     );
 };

@@ -51,7 +51,7 @@ const SolutionSection = () => {
                             className="relative bg-white pt-4 md:pt-0 pr-4"
                         >
                             {/* Large Number */}
-                            <div className="text-6xl font-bold text-neutral-100 mb-4 select-none">
+                            <div className="text-6xl font-bold text-neutral-200 mb-4 select-none">
                                 0{index + 1}
                             </div>
 

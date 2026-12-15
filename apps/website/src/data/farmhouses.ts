@@ -25,7 +25,6 @@ export const FARMHOUSES: Farmhouse[] = [
         name: 'Green Valley Farm',
         description: 'Escape to the serenity of Green Valley Farm. Nestled amidst rolling hills, this spacious farmhouse offers a perfect blend of rustic charm and modern luxury. Enjoy a private pool, a large garden for outdoor activities, and a cozy fireplace for chilly evenings. Ideal for large families and group gatherings looking for a peaceful retreat.',
         images: [
-            'https://images.unsplash.com/photo-1589227365533-cee630bd59bd?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80',
             'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80',
             'https://images.unsplash.com/photo-1568605114967-8130f3a36994?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80',
         ],
