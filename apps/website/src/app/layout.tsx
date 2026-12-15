@@ -26,9 +26,6 @@ const nunito = Nunito({
 export const metadata: Metadata = {
   title: "Basera Stays – Rest Assured Farmhouse Weekends",
   description: "Verified farmhouses, uncut videos, clear rules, and on-call support for stress-free weekend trips.",
-  icons: {
-    icon: "/favicon.ico",
-  },
 };
 
 export default function RootLayout({
